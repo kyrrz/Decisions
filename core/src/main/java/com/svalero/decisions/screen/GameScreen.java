@@ -1,88 +1,116 @@
 package com.svalero.decisions.screen;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
+import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.math.MathUtils;
-import com.badlogic.gdx.math.Vector2;
-import com.badlogic.gdx.utils.Array;
+import com.svalero.decisions.domain.Player;
+import com.svalero.decisions.manager.ConfigurationManager;
+import com.svalero.decisions.manager.LevelManager;
+import com.svalero.decisions.manager.LogicManager;
+import com.svalero.decisions.manager.RenderManager;
+import com.svalero.decisions.manager.ResourceManager;
+import com.svalero.decisions.util.Constants;
+import com.svalero.decisions.util.Decisions.GameState;
 
 public class GameScreen implements Screen {
 
-    private SpriteBatch batch;
-    private Texture background;
-    private Texture player ;
-    private Vector2 playerPosition;
-    private Texture enemy ;
-    private Array<Vector2> enemies;
+    private Player      player;
+    private LevelManager levelMgr;
+    private LogicManager logicMgr;
+    private RenderManager renderMgr;
+
+    private GameState   state;
+    private float       stateTimer;
+    private int         currentLevel;
+
+    public GameScreen() {
+        ResourceManager.getInstance().loadAll();
+        renderMgr = RenderManager.getInstance();
+        renderMgr.init();
+
+        levelMgr  = LevelManager.getInstance();
+        logicMgr  = LogicManager.getInstance();
+
+        startLevel(1);
+    }
+
+    private void startLevel(int level) {
+        float currentCE = (player != null) ? player.getCursedEnergy() : 0f;
+        currentLevel = level;
+        levelMgr.loadLevel(level);
+
+        player = new Player(80f, Constants.GROUND_Y);
+        player.setCursedEnergy(currentCE);
+
+        state = GameState.PLAYING;
+    }
 
     @Override
-    public void show() {
-        background = new Texture("gomenamanai.jpg");
-        player = new Texture("gojo.png");
-        playerPosition = new Vector2(100,100);
-        enemy =  new Texture("toji.png");
-        enemies = new Array<>();
-        for (int i = 0 ; i < 3; i++ ){
-            Vector2 enemyPosistion = new Vector2(MathUtils.random(0, 1600),  MathUtils.random(0, 900));
-            enemies.add(enemyPosistion);
+    public void render(float delta) {
+        stateTimer += delta;
+
+        switch (state) {
+            case PLAYING:
+            case DOMAIN_EXPANSION:
+                updatePlaying(delta);
+                break;
+            case GAME_OVER:
+            case VICTORY:
+                if (Gdx.input.isKeyJustPressed(Keys.R)) startLevel(1);
+                break;
+            default:
+                break;
         }
-        batch = new SpriteBatch();
+
+        renderMgr.render(player, levelMgr, state, stateTimer);
     }
 
-    @Override
-    public void render(float v) {
+    private void updatePlaying(float delta) {
+        player.update(delta);
+        GameState result = logicMgr.update(delta, player, levelMgr);
 
-        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-        batch.begin();
-        batch.draw(background, 0, 0,  Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-        batch.draw(player, playerPosition.x, playerPosition.y, 100, 120);
-        for (Vector2 enemyPosition : enemies){
-            batch.draw(enemy, enemyPosition.x, enemyPosition.y, 120, 130);
-        }
-        batch.end();
-
-        if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
-            playerPosition.x -= 10;
-        };
-        if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)){
-            playerPosition.x += 10;
-        };
-
-        if (Gdx.input.isKeyPressed(Input.Keys.UP)){
-            playerPosition.y += 10;
-        };
-        if (Gdx.input.isKeyPressed(Input.Keys.DOWN)){
-            playerPosition.y -= 10;
+        if (result == GameState.GAME_OVER) {
+            state = GameState.GAME_OVER;
+            stateTimer = 0;
+            return;
         }
 
+        if (result == GameState.DOMAIN_EXPANSION) {
+            state = GameState.DOMAIN_EXPANSION;
+            stateTimer = 0;
+        }
+
+
+        if (levelMgr.isFinalBossLevel()) {
+            if (levelMgr.getBoss() != null && !levelMgr.getBoss().isAlive()) {
+                startLevel(4);
+            } else {
+            state = GameState.PLAYING;}
+        }
+
+        if(currentLevel == 4 && levelMgr.getYuji().isBuffGiven()){
+            state = GameState.VICTORY;
+        }
+
+        if (result == GameState.PLAYING && levelMgr.isLevelComplete() && !levelMgr.isFinalBossLevel()) {
+            int next = currentLevel + 1;
+            if (next <= levelMgr.getTotalLevels()) {
+                startLevel(next);
+            } else {
+                state = GameState.VICTORY;
+            }
+        }
     }
 
-    @Override
-    public void resize(int i, int i1) {
-
-    }
-
-    @Override
-    public void pause() {
-
-    }
-
-    @Override
-    public void resume() {
-
-    }
-
-    @Override
-    public void hide() {
-
-    }
+    @Override public void show()   {}
+    @Override public void resize(int w, int h) {}
+    @Override public void pause()  {}
+    @Override public void resume() {}
+    @Override public void hide()   {}
 
     @Override
     public void dispose() {
-
+        renderMgr.dispose();
+        ResourceManager.getInstance().dispose();
     }
 }
