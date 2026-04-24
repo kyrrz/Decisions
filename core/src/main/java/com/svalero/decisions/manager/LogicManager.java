@@ -54,7 +54,9 @@ public class LogicManager {
             if (levelMgr.isFinalBossLevel()) return GameState.VICTORY;
             return GameState.PLAYING;
         }
-
+        if (levelMgr.getCurrentNPC() != null) {
+            levelMgr.getCurrentNPC().update(delta, player);
+        }
         return GameState.PLAYING;
     }
 
@@ -138,7 +140,7 @@ public class LogicManager {
                     }
                     else if (p.type == AttackType.PURPLE) {
                         float finalDamage = player.isDomainActive() ? p.damage * 2 : p.damage;
-                        e.takeDamage(finalDamage  * 60); //
+                        e.takeDamage(finalDamage  * 60);
                     }
                 }
             }
@@ -155,7 +157,7 @@ public class LogicManager {
             if (!e.isAlive()) continue;
 
             if (e.getBounds().overlaps(player.getBounds())) {
-                player.takeDamage(5f * dmgMul * 0.016f); // ~5 dmg/sec contact
+                player.takeDamage(5f * dmgMul * 0.016f);
             }
         }
     }

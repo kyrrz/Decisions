@@ -9,14 +9,13 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Rectangle;
-import com.svalero.decisions.domain.Enemy;
-import com.svalero.decisions.domain.Item;
-import com.svalero.decisions.domain.Player;
+import com.svalero.decisions.domain.*;
 import com.svalero.decisions.util.Constants;
 import com.svalero.decisions.util.Decisions.GameState;
+import lombok.Data;
 
 import java.util.List;
-
+@Data
 public class RenderManager {
 
     private static RenderManager instance;
@@ -58,7 +57,7 @@ public class RenderManager {
 
 
         batch.begin();
-        if (levelMgr.getYuta() != null) levelMgr.getYuta().renderSprite(batch);
+        if (levelMgr.getCurrentNPC() != null) levelMgr.getCurrentNPC().renderSprite(batch);
         player.render(batch);
         for (Enemy e : levelMgr.getEnemies()) e.render(batch);
         if (levelMgr.getBoss() != null) levelMgr.getBoss().render(batch);
@@ -96,27 +95,7 @@ public class RenderManager {
         float barH = Constants.BAR_HEIGHT;
 
         shape.begin(ShapeType.Filled);
-        shape.setColor(Color.DARK_GRAY);
-        shape.rect(pad, Constants.SCREEN_HEIGHT - pad - barH, barW, barH);
-        shape.setColor(new Color(0.2f, 0.9f, 0.3f, 1f));
-        shape.rect(pad, Constants.SCREEN_HEIGHT - pad - barH, barW * (player.getHp() / player.getMaxHp()), barH);
 
-        float ceY = Constants.SCREEN_HEIGHT - pad - barH * 2 - 6;
-        shape.setColor(Color.DARK_GRAY);
-        shape.rect(pad, ceY, barW, barH);
-        float ceRatio = player.getCursedEnergy() / Constants.CE_NEEDED_FOR_DOMAIN;
-        Color ceColor = new Color(0.5f, 0f, 0.8f, 1f);
-        if (player.getCeMultiplier() > 1.0f){
-            ceColor = new Color(0.7f, 0.3f, 1f, 1f);
-        }
-        if (player.isDomainReady()){
-            ceColor = new Color(1f, 1f, 1f, 1f);
-        }
-        shape.setColor(ceColor);
-        shape.rect(pad, ceY, barW * ceRatio, barH);
-
-
-        renderCooldownPips(player);
         shape.end();
 
         batch.begin();
@@ -124,23 +103,25 @@ public class RenderManager {
         rm.getUiFont().draw(batch, "HP", pad, Constants.SCREEN_HEIGHT - 2f);
         rm.getUiFont().draw(batch, "CE " + (int)player.getCursedEnergy(), pad, Constants.SCREEN_HEIGHT - barH - 8f);
         rm.getUiFont().draw(batch, "Lives: " + player.getLives(), Constants.SCREEN_WIDTH - 110f, Constants.SCREEN_HEIGHT - 2f);
-        if (player.isDomainReady()) rm.getTitleFont().draw(batch, "[E] DOMAIN!", pad, ceY - 10f);
+
+        if (player.isDomainReady()) rm.getTitleFont().draw(batch, "[E] DOMAIN!", pad, barW - 10f);
+
         if (player.getCeMultiplier() > 1.0f) {
-            batch.begin();
             rm.getUiFont().setColor(Color.CYAN);
-            rm.getUiFont().draw(batch, "BUFF: x1.5 CE", pad, ceY - 15);
-            batch.end();
+            rm.getUiFont().draw(batch, "BUFF: x1.5 CE", pad, barW - 15);
+            rm.getUiFont().setColor(Color.WHITE);
         }
-        if (levelMgr.getYuta() != null && levelMgr.getYuta().isDialogOpen()) {
-            batch.begin();
-            rm.getUiFont().draw(batch, levelMgr.getYuta().getDialogueText(),
-                    levelMgr.getYuta().getPosition().x,
-                    levelMgr.getYuta().getPosition().y + 100);
-            batch.end();
+
+        if (levelMgr.getCurrentNPC() != null && levelMgr.getCurrentNPC().isDialogOpen()) {
+            String msg = levelMgr.getCurrentNPC().getDialogueText();
+            if (msg != null) {
+                rm.getUiFont().draw(batch, msg,
+                        levelMgr.getCurrentNPC().getPosition().x,
+                        levelMgr.getCurrentNPC().getPosition().y + 110);
+            }
         }
         batch.end();
     }
-
     private void renderCooldownPips(Player player) {
         float baseX = Constants.UI_PADDING;
         float baseY = 20f;
@@ -159,7 +140,6 @@ public class RenderManager {
         shape.rect(x, y, w * Math.max(0, ratio), h);
     }
 
-    // Métodos de apoyo (Background, Ground, etc.)
     private void renderBackground() {
         shape.begin(ShapeType.Filled);
         shape.setColor(new Color(0.02f, 0f, 0.08f, 1f));
@@ -208,11 +188,16 @@ public class RenderManager {
     }
 
     private void renderNPCInteraction(Player player, LevelManager levelMgr) {
-        if (levelMgr.getYuta() != null && levelMgr.getYuta().getInteractZone().overlaps(player.getBounds())) {
-            if (!levelMgr.getYuta().isBuffGiven()) {
+        if (levelMgr.getCurrentNPC() != null && levelMgr.getCurrentNPC().getInteractZone().overlaps(player.getBounds())) {
+            if (!levelMgr.getCurrentNPC().isBuffGiven()) {
+                String name = "ALGUIEN";
+                if (levelMgr.getCurrentNPC() instanceof NPCGeto) name = "GETO";
+                if (levelMgr.getCurrentNPC() instanceof NPCYuta) name = "YUTA";
+                if (levelMgr.getCurrentNPC() instanceof NPCYuji) name = "YUJI";
+
                 batch.begin();
-                ResourceManager.getInstance().getUiFont().draw(batch, "PULSA [F] PARA HABLAR CON YUTA",
-                        Constants.SCREEN_WIDTH / 2f - 100f, 100f);
+                ResourceManager.getInstance().getUiFont().draw(batch, "PULSA [F] PARA HABLAR CON " + name,
+                        Constants.SCREEN_WIDTH / 2f - 160f, 60f);
                 batch.end();
             }
         }

@@ -23,7 +23,7 @@ public class ConfigurationManager {
         public final int    enemyCount;
         public final int    livesAvailable;
         public final boolean hasBoss;
-        public final float   platformOffset; // horizontal scroll offset
+        public final float   platformOffset;
 
         public LevelConfig(int levelNumber, int enemyCount, int livesAvailable,
                            boolean hasBoss, float platformOffset) {
