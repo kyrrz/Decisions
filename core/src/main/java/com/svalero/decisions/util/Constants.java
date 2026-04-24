@@ -26,7 +26,7 @@ public class Constants {
 
     public static final float RED_DAMAGE    = 20f;
     public static final float BLUE_DAMAGE   = 15f;
-    public static final float PURPLE_DAMAGE = 20f;
+    public static final float PURPLE_DAMAGE = 5f;
     public static final float RED_RANGE     = 200f;
     public static final float BLUE_RANGE    = 250f;
     public static final float PURPLE_RANGE  = 400f;

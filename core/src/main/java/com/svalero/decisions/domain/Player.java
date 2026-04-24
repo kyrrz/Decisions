@@ -188,14 +188,12 @@ public class Player extends Character {
     @Override
     public void render(SpriteBatch batch) {
         if (!alive) return;
-        // Efecto parpadeo invulnerabilidad
         if (invincibilityTimer > 0 && (int)(invincibilityTimer * 10) % 2 == 0) return;
 
         TextureRegion region = ResourceManager.getInstance().getRegion(ResourceManager.SPR_GOJO);
         if (region != null) {
             float x = position.x;
             float w = bounds.width;
-            // Voltear sprite según dirección
             if (facing == Direction.LEFT && !region.isFlipX()) region.flip(true, false);
             if (facing == Direction.RIGHT && region.isFlipX()) region.flip(true, false);
 
@@ -222,10 +220,10 @@ public class Player extends Character {
     }
     @Override
     public void takeDamage(float amount) {
-        if (invincibilityTimer > 0) return; // Si es invulnerable, no recibe daño
+        if (invincibilityTimer > 0) return;
 
         super.takeDamage(amount);
-        invincibilityTimer = INVINCIBILITY_DURATION; // Activa el "escudo"
+        invincibilityTimer = INVINCIBILITY_DURATION;
 
     }
     @Override

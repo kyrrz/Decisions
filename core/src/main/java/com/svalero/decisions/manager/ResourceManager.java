@@ -32,6 +32,9 @@ public class ResourceManager implements Disposable {
     public static final String SPR_SUKUNA = "sukuna";
     public static final String SPR_YUTA = "yuta";
     public static final String SPR_DOMAIN = "domain";
+    public static final String SPR_GETO = "geto";
+    public static final String SPR_YUJI = "yuji";
+    public static final String SPR_SPIRIT = "spirit";
     private ResourceManager() {}
 
     public static ResourceManager getInstance() {
@@ -48,9 +51,12 @@ public class ResourceManager implements Disposable {
     private void loadSprites() {
         loadSprite(SPR_GOJO, "gojo.png", 48, 82, new Color(0.8f,0.8f, 1f, 1f));
         loadSprite(SPR_SUKUNA, "sukuna.png", 48, 82, new Color(0.8f,0.8f, 1f, 1f));
-        loadSprite(SPR_TOJI, "toji.png", 48, 82, new Color(0.8f, 1f, 1f, 1f));
+        loadSprite(SPR_TOJI, "toji.png", 60, 82, new Color(0.8f, 1f, 1f, 1f));
         loadSprite(SPR_YUTA, "yuta.png", 48, 82, new Color(0.8f, 1f, 1f, 1f));
         loadSprite(SPR_DOMAIN, "infinitevoid.jpg", Constants.SCREEN_WIDTH, Constants.SCREEN_HEIGHT, new Color(0.8f,0.8f, 1f, 1f));
+        loadSprite(SPR_GETO, "suguru.png", 48, 82, new Color(0.8f,0.8f, 1f, 1f));
+        loadSprite(SPR_YUJI, "yuji.png", 48, 82, new Color(0.8f,1f, 1f, 1f));
+        loadSprite(SPR_SPIRIT, "spirit.png", 48, 82, new Color(0.8f,1f, 1f, 1f));
     }
 
     private void loadSprite(String spriteName, String spritePath, int width, int height, Color color) {

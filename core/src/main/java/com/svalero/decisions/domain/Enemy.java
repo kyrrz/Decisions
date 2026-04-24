@@ -59,6 +59,7 @@ public class Enemy extends Character {
             if (!dropped) dropItems();
             return;
         }
+
         if (hurtTimer > 0) hurtTimer -= delta;
         if (meleeAttackCooldown > 0) meleeAttackCooldown -= delta;
         if (knockbackTimer > 0) knockbackTimer -= delta;
@@ -206,7 +207,6 @@ public class Enemy extends Character {
             if (facing == Direction.LEFT && !region.isFlipX()) region.flip(true, false);
             if (facing == Direction.RIGHT && region.isFlipX()) region.flip(true, false);
 
-            // Feedback visual de estados
             if (state == EnemyState.SLASH_WINDUP) batch.setColor(Color.ORANGE);
             else if (state == EnemyState.SLASH_ACTIVE || state == EnemyState.STAB) batch.setColor(Color.RED);
             else if (state == EnemyState.TELEPORT_START) batch.setColor(1, 1, 1, 0.4f);

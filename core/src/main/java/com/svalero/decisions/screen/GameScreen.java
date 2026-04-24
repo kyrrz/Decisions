@@ -31,7 +31,7 @@ public class GameScreen implements Screen {
         levelMgr  = LevelManager.getInstance();
         logicMgr  = LogicManager.getInstance();
 
-        startLevel(1);
+        startLevel(0);
     }
 
     private void startLevel(int level) {
@@ -68,16 +68,22 @@ public class GameScreen implements Screen {
     private void updatePlaying(float delta) {
         player.update(delta);
         GameState result = logicMgr.update(delta, player, levelMgr);
-
+        if (currentLevel == 0) {
+            if (levelMgr.getCurrentNPC() != null && levelMgr.getCurrentNPC().isBuffGiven()) {
+                startLevel(1);
+                return;
+            }
+        }
         if (result == GameState.GAME_OVER) {
             state = GameState.GAME_OVER;
             stateTimer = 0;
             return;
         }
 
-        if (result == GameState.DOMAIN_EXPANSION) {
-            state = GameState.DOMAIN_EXPANSION;
-            stateTimer = 0;
+        if (currentLevel == 4) {
+            if (levelMgr.getCurrentNPC() != null && levelMgr.getCurrentNPC().isBuffGiven()) {
+                state = GameState.VICTORY;
+            }
         }
 
 
@@ -88,7 +94,7 @@ public class GameScreen implements Screen {
             state = GameState.PLAYING;}
         }
 
-        if(currentLevel == 4 && levelMgr.getYuji().isBuffGiven()){
+        if(currentLevel == 4 && levelMgr.getCurrentNPC().isBuffGiven()){
             state = GameState.VICTORY;
         }
 
