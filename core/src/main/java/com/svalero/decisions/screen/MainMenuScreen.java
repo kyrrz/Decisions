@@ -71,11 +71,15 @@ public class MainMenuScreen implements Screen {
         float alpha = 0.5f + 0.5f * (float) Math.sin(timer * 3f);
         rm.getUiFont().setColor(new Color(1f, 1f, 0.2f, alpha));
         rm.getUiFont().draw(batch, "PRESS ENTER TO START",
-            Constants.SCREEN_WIDTH / 2f - 120f, 80f);
-        rm.getSmallFont().draw(batch, "PULSA [O] PARA OPCIONES", Constants.SCREEN_WIDTH / 2f - 80f, 120f);
+            Constants.SCREEN_WIDTH / 2f - 120f, Constants.SCREEN_HEIGHT / 2f);
+        rm.getSmallFont().draw(batch, "PULSA [ O ] PARA OPCIONES", Constants.SCREEN_WIDTH / 2f - 80f, 180f);
+        rm.getSmallFont().draw(batch, "PULSA [ L ] PARA VER LAS LEADERBOARDS", Constants.SCREEN_WIDTH / 2f - 130f, 210f);
         batch.end();
         if (Gdx.input.isKeyJustPressed(Keys.O)) {
             game.setScreen(new OptionsScreen(game));
+        }
+        if (Gdx.input.isKeyJustPressed(Keys.L)) {
+            game.setScreen(new LeaderboardScreen(game));
         }
         if (Gdx.input.isKeyJustPressed(Keys.ENTER) || Gdx.input.isKeyJustPressed(Keys.SPACE)) {
             game.setScreen(new GameScreen(game));

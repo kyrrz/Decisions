@@ -20,6 +20,9 @@ import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static com.svalero.decisions.util.Constants.DOMAIN_DURATION;
+
 @Getter
 @Setter
 public class Player extends Character {
@@ -41,7 +44,7 @@ public class Player extends Character {
     private AttackType  lastAttack;
     private float   domainTimer;
     private boolean domainActive;
-    public static final float DOMAIN_DURATION = 3.0f;
+
     public static class PlayerProjectile {
         public com.badlogic.gdx.math.Vector2   pos;
         public com.badlogic.gdx.math.Vector2   vel;
@@ -117,7 +120,6 @@ public class Player extends Character {
     private void handleInput(float delta) {
         boolean moving = false;
         if (startWaitTimer > 0 ) return;
-
         if (Gdx.input.isKeyPressed(Keys.LEFT)  || Gdx.input.isKeyPressed(Keys.A)) {
             position.x -= Constants.PLAYER_SPEED * delta; facing = Direction.LEFT; moving = true;
         }
@@ -148,7 +150,7 @@ public class Player extends Character {
             AudioManager.getInstance().playSound("domain");
             activateDomain();
         }
-        if      (playerState == PlayerState.ATTACKING && lastAttack != null) { /* se mantiene hasta que termina */ }
+        if      (playerState == PlayerState.ATTACKING && lastAttack != null);
         else if (!onGround)  playerState = PlayerState.JUMPING;
         else if (moving)     playerState = PlayerState.RUNNING;
         else                 playerState = PlayerState.IDLE;

@@ -62,6 +62,7 @@ public class ResourceManager implements Disposable {
         loadSprite(SPR_YUJI,             "yuji.png",           48,  82, new Color(0.8f, 1f, 1f, 1f));
         loadSprite(SPR_SPIRIT,           "spirit.png",         48,  82, new Color(0.8f, 1f, 1f, 1f));
         loadSprite(SPR_DOMAIN_EXPANSION, "gojo_domain.jpg",    600, 300, Color.WHITE);
+        loadSprite(SPR_GETO, "suguru.png",           480, 300, Color.WHITE);
     }
 
     private void loadSprite(String key, String path, int fw, int fh, Color fallback) {
@@ -101,13 +102,6 @@ public class ResourceManager implements Disposable {
             sliceSukunaAnimations(sukunaSheet);
         }
 
-        Texture getoSheet = loadSheetWithBgRemoval(
-                "geto_sprites.jpg",
-                COL_GETO_BG, 20);
-        if (getoSheet != null) {
-            textures.put("sheet_geto", getoSheet);
-            sliceGetoAnimations(getoSheet);
-        }
         Texture spiritSheet = loadSheetWithBgRemoval("spirit_sprites.png", 0x00FF00FF, 20);
         if (spiritSheet != null) {
             textures.put("sheet_spirit", spiritSheet);
@@ -196,18 +190,6 @@ public class ResourceManager implements Disposable {
         am.register("sukuna_slash",  extractRow(sheet, 5, 4, 6, w, h,14,sY, -3 , 13), 0.16f, Animation.PlayMode.NORMAL);
     }
 
-    private void sliceGetoAnimations(Texture sheet) {
-        int w = 50; int h = 80;    int sX = 5;
-        int sY = 22;
-        int gX = 2;
-        int gY = 18;
-        AnimationManager am = AnimationManager.getInstance();
-
-        am.register("geto_idle",   extractRow(sheet, 1, 0, 2, w, h, sX,sY , -2 , -2), 0.30f);
-        am.register("geto_walk",   extractRow(sheet, 1, 0, 4, w, h, sX,sY , gX , gY), 0.12f);
-        am.register("geto_attack", extractRow(sheet, 2, 0, 3, w, h, sX,sY , gX , gY), 0.10f, Animation.PlayMode.NORMAL);
-    }
-
     private void sliceSpiritAnimations(Texture sheet) {
         AnimationManager am = AnimationManager.getInstance();
 
@@ -236,7 +218,7 @@ public class ResourceManager implements Disposable {
         textures.put("pixel_white", createSolidTexture(1,   1,   Color.WHITE));
         textures.put("pixel_black", createSolidTexture(1,   1,   Color.BLACK));
         textures.put("bg_sky",      createGradientTexture(800, 480,
-                new Color(0.02f, 0f, 0.08f, 1f),
+                new Color(0.00f, 0f, 0.28f, 1f),
                 new Color(0.08f, 0f, 0.20f, 1f)));
         textures.put("platform",    createSolidTexture(64, 16, new Color(0.2f, 0.1f, 0.3f, 1f)));
         textures.put("ground",      createSolidTexture(800, 16, new Color(0.15f, 0.05f, 0.25f, 1f)));

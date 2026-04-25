@@ -1,9 +1,12 @@
 package com.svalero.decisions.manager;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
 import com.svalero.decisions.domain.Enemy;
 
 import com.svalero.decisions.domain.Item;
+import com.svalero.decisions.domain.NPCGeto;
 import com.svalero.decisions.domain.Player;
 import com.svalero.decisions.domain.Player.PlayerProjectile;
 import com.svalero.decisions.util.Constants;
@@ -29,21 +32,31 @@ public class LogicManager {
         return instance;
     }
 
-
     public GameState update(float delta, Player player, LevelManager levelMgr) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.R)){
+            restartGame(player, levelMgr);
+            return GameState.PLAYING;
+        };
         if (!player.isAlive() && player.getLives() <= 0) return GameState.GAME_OVER;
-
         List<Enemy> enemies   = levelMgr.getEnemies();
         Enemy       boss      = levelMgr.getBoss();
-
+        boolean shouldFreeze = player.isDomainActive();
         for (Enemy e : enemies) {
+            e.setFrozen(shouldFreeze);
+        }
+        if (boss != null) {
+            boss.setFrozen(shouldFreeze);
+        }
+        if (!shouldFreeze) {
+            for (Enemy e : enemies) {
             e.update(delta);
             e.updateAI(delta, player, enemies);
         }
-        if (boss != null) {
-            boss.update(delta);
-            boss.updateAI(delta, player, enemies);
-        }
+            if (boss != null) {
+                boss.update(delta);
+                boss.updateAI(delta, player, enemies);
+            }}
+
 
         checkCollisions(player, LevelManager.getInstance());
         collectDroppedOrbs(player, enemies);
@@ -60,7 +73,22 @@ public class LogicManager {
         return GameState.PLAYING;
     }
 
+    private void restartGame(Player player, LevelManager levelMgr) {
 
+        player.setLives(Constants.PLAYER_MAX_LIVES);
+        player.setHp(Constants.PLAYER_MAX_HP);
+        player.setCursedEnergy(0);
+        player.setAlive(true);
+        player.getPosition().set(10,10);
+        player.getVelocity().set(0,0);
+
+        levelMgr.loadLevel(0);
+        levelMgr.setCurrentLevel(0);
+
+
+
+        System.out.println("Partida Reiniciada");
+    }
 
     public void checkCollisions(Player player, LevelManager levelMgr) {
         List<Enemy> enemies = levelMgr.getEnemies();
@@ -88,16 +116,28 @@ public class LogicManager {
         collectDroppedOrbs(player, enemies);
         collectLifeItems(player, levelMgr.getLifeItems());
     }
-    private void resolvePlatformCollision(com.svalero.decisions.domain.Character entity,
-                                          List<Rectangle> platforms) {
+    private void resolvePlatformCollision(com.svalero.decisions.domain.Character entity, List<Rectangle> platforms) {
         Rectangle eb = entity.getBounds();
+        boolean foundGround = false;
+        float footLevel = entity.getPosition().y;
+
         for (Rectangle p : platforms) {
-            if (eb.overlaps(p) && entity.getPosition().y + eb.height * 0.3f > p.y) {
-                entity.getPosition().y = p.y + p.height;
-                entity.getVelocity().y  = 0;
-                entity.setOnGround(true);
-                entity.syncBounds();
+            boolean insideHorizontal = eb.x + eb.width > p.x && eb.x < p.x + p.width;
+            if (entity.getVelocity().y <= 0) {
+                if (insideHorizontal && footLevel >= p.y + p.height / 2f && footLevel <= p.y + p.height) {
+
+                    entity.getPosition().y = p.y + p.height;
+                    entity.getVelocity().y = 0;
+                    entity.setOnGround(true);
+                    entity.syncBounds();
+                    foundGround = true;
+                    break;
+                }
             }
+        }
+
+        if (!foundGround) {
+            entity.setOnGround(false);
         }
     }
 

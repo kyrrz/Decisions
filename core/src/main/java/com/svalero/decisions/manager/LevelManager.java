@@ -19,6 +19,7 @@ public class LevelManager {
 
     private int currentLevel;
     private List<Rectangle> platforms;
+    private List<Rectangle> decorations;
     private List<Enemy>     enemies;
     private List<Item>      lifeItems;
     private Enemy           boss;
@@ -30,6 +31,7 @@ public class LevelManager {
         platforms = new ArrayList<>();
         enemies = new ArrayList<>();
         lifeItems = new ArrayList<>();
+        decorations = new ArrayList<>();
     }
 
     public static LevelManager getInstance() {
@@ -42,10 +44,12 @@ public class LevelManager {
         platforms.clear();
         enemies.clear();
         lifeItems.clear();
+        decorations.clear();
         boss = null;
         currentNPC = null;
 
         buildPlatforms(level);
+        buildScenary(level);
 
         if (level == 0) {
             spawnGeto();
@@ -59,28 +63,46 @@ public class LevelManager {
             spawnYuta(level);
         }
     }
-
-    private void buildPlatforms(int level) {
-        platforms.add(new Rectangle(0, Constants.GROUND_Y - 16, Constants.SCREEN_WIDTH, 16));
-
+    private void buildScenary(int level) {
         switch (level) {
-            case 1:
-                platforms.add(new Rectangle(150, 160, 120, 16));
-                platforms.add(new Rectangle(350, 220, 120, 16));
-                platforms.add(new Rectangle(550, 160, 120, 16));
+            case 0, 1:
+                decorations.add(new Rectangle(Constants.SCREEN_WIDTH/2f - 120, 160, 40, 450));
+                decorations.add(new Rectangle(Constants.SCREEN_WIDTH/2f + 80, 160, 40, 450));
+                decorations.add(new Rectangle(Constants.SCREEN_WIDTH/2f - 160, 500, 320, 30));
+                decorations.add(new Rectangle(Constants.SCREEN_WIDTH/2f - 200, 580, 400, 45));
                 break;
             case 2:
-                platforms.add(new Rectangle(100, 150, 100, 16));
-                platforms.add(new Rectangle(280, 200, 130, 16));
-                platforms.add(new Rectangle(480, 260, 100, 16));
+                for (int i = 0; i < 8; i++) {
+                    float x = 100 + (i * 200);
+                    decorations.add(new Rectangle(x, 150, 25, 750));
+                }
+                decorations.add(new Rectangle(0, 800, 1600, 15));
                 break;
             case 3:
-                platforms.add(new Rectangle(80,  170, 140, 16));
-                platforms.add(new Rectangle(320, 240, 160, 16));
-                platforms.add(new Rectangle(580, 170, 140, 16));
+                decorations.add(new Rectangle(100, 0, 150, 700));
+                decorations.add(new Rectangle(350, 0, 120, 400));
+                decorations.add(new Rectangle(900, 0, 180, 850));
+                decorations.add(new Rectangle(1300, 0, 100, 550));
+                break;
+        }
+
+    }
+    private void buildPlatforms(int level) {
+        platforms.add(new Rectangle(0, Constants.GROUND_Y - 32, Constants.SCREEN_WIDTH, 32));
+
+        switch (level) {
+
+            case 2:
+                platforms.add(new Rectangle(100, Constants.GROUND_Y + 80, 120, 40));
+                platforms.add(new Rectangle(580, Constants.GROUND_Y + 80, 120, 40));
+                break;
+            case 3:
+                platforms.add(new Rectangle(0, 100, 400, 40));
+                platforms.add(new Rectangle(600, 200, 400, 40));
+                platforms.add(new Rectangle(1200, 100, 400, 40));
                 break;
             case 4:
-                platforms.add(new Rectangle(300, 150, 200, 16));
+                platforms.add(new Rectangle(300, 300, 200, 16));
                 break;
         }
     }
