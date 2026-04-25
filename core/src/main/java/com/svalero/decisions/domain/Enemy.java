@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.svalero.decisions.manager.ConfigurationManager;
 import com.svalero.decisions.manager.ResourceManager;
 import com.svalero.decisions.util.Constants;
 import com.svalero.decisions.util.Decisions.Direction;
@@ -34,7 +35,7 @@ public class Enemy extends Character {
 
     private Rectangle slashHitbox;
     private float slashCooldown;
-
+    private float stateTime = 0f;
     public Enemy(float x, float y, EnemyType type) {
         super(x, y, widthFor(type), heightFor(type), hpFor(type));
         this.type = type;
@@ -55,6 +56,7 @@ public class Enemy extends Character {
 
     @Override
     public void update(float delta) {
+        stateTime += delta;
         if (!alive) {
             if (!dropped) dropItems();
             return;
@@ -98,7 +100,11 @@ public class Enemy extends Character {
         if (state == EnemyState.PATROL) doPatrol(delta);
         else doChase(delta, player);
 
-
+        if (player.isDomainActive()) {
+            stateTime += delta;
+            applyGravity(delta);
+            return;
+        }
         avoidStacking(allEnemies);
     }
     public void applyKnockback(float forceX, float forceY) {
@@ -173,7 +179,7 @@ public class Enemy extends Character {
         for (Enemy other : allEnemies) {
             if (other == this || !other.alive) continue;
             if (this.bounds.overlaps(other.bounds)) {
-                float push = 1.5f;
+                float push = 1f;
                 if (this.position.x < other.position.x) this.position.x -= push;
                 else this.position.x += push;
             }
@@ -194,13 +200,22 @@ public class Enemy extends Character {
         return isBoss ? 15f : 10f;
     }
 
+    public void attack(Player player) {
+        if (canAttackMelee()) {
 
+            float dmgMul = ConfigurationManager.getInstance().getDifficultyMultiplier();
+            float damage = getMeleeDamage() * dmgMul;
+            player.takeDamage(damage);
+
+        }
+    }
 
     @Override
     public void render(SpriteBatch batch) {
         if (!alive) return;
-
-        String key = (type == EnemyType.SUKUNA) ? ResourceManager.SPR_SUKUNA : ResourceManager.SPR_TOJI;
+        String key;
+         if (type == EnemyType.SUKUNA){ key = ResourceManager.SPR_SUKUNA; }
+        else if (type == EnemyType.TOJI) { key = ResourceManager.SPR_TOJI; } else  { key = ResourceManager.SPR_SPIRIT; }
         TextureRegion region = ResourceManager.getInstance().getRegion(key);
 
         if (region != null) {

@@ -92,7 +92,7 @@ public class LevelManager {
         for (int i = 0; i < count; i++) {
             enemies.add(new Enemy(xPositions[i], Constants.GROUND_Y, Decisions.EnemyType.SPIRIT));
         }
-
+        if (level == 1) boss = new Enemy(Constants.SCREEN_WIDTH - 100f, Constants.GROUND_Y, Decisions.EnemyType.SPIRIT);
         if (level == 2) {
             boss = new Enemy(Constants.SCREEN_WIDTH - 100f, Constants.GROUND_Y, Decisions.EnemyType.TOJI);
         } else if (level == 3) {
@@ -146,7 +146,7 @@ public class LevelManager {
     }
 
     public boolean isFinalBossLevel() { return currentLevel == 3; }
-    public int getTotalLevels() { return 4; }
+
 
 
 

@@ -35,6 +35,7 @@ public class ResourceManager implements Disposable {
     public static final String SPR_GETO = "geto";
     public static final String SPR_YUJI = "yuji";
     public static final String SPR_SPIRIT = "spirit";
+    public static final String SPR_DOMAIN_EXPANSION = "gojo_domain";
     private ResourceManager() {}
 
     public static ResourceManager getInstance() {
@@ -57,6 +58,8 @@ public class ResourceManager implements Disposable {
         loadSprite(SPR_GETO, "suguru.png", 48, 82, new Color(0.8f,0.8f, 1f, 1f));
         loadSprite(SPR_YUJI, "yuji.png", 48, 82, new Color(0.8f,1f, 1f, 1f));
         loadSprite(SPR_SPIRIT, "spirit.png", 48, 82, new Color(0.8f,1f, 1f, 1f));
+        loadSprite(SPR_DOMAIN_EXPANSION, "gojo_domain.png", 600, 300, Color.WHITE);
+
     }
 
     private void loadSprite(String spriteName, String spritePath, int width, int height, Color color) {

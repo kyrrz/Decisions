@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Rectangle;
@@ -37,7 +38,8 @@ public class RenderManager {
         camera.setToOrtho(false, Constants.SCREEN_WIDTH, Constants.SCREEN_HEIGHT);
     }
 
-    public void render(Player player, LevelManager levelMgr, GameState state, float stateTimer) {
+    public void render(Player player, LevelManager levelMgr, GameState state, float stateTimer,
+                       boolean inTransition, float transitionTimer, float cutInX, float cutInTimer) {
         camera.update();
         batch.setProjectionMatrix(camera.combined);
         shape.setProjectionMatrix(camera.combined);
@@ -81,34 +83,68 @@ public class RenderManager {
         }
 
 
-        renderHUD(player, levelMgr);
+        renderHUD(player, levelMgr,state, stateTimer, inTransition, transitionTimer);
         renderNPCInteraction(player, levelMgr);
 
+        if (cutInTimer > 0) {
+            batch.begin();
+            TextureRegion cutIn = ResourceManager.getInstance().getRegion("gojo_domain");
+            if (cutIn != null) {
+                batch.draw(cutIn, cutInX, Constants.SCREEN_HEIGHT / 2f - 100f, 800, 200);
+            }
+            batch.end();
+        }
         if (state == GameState.GAME_OVER) renderOverlay("GAME OVER", Color.RED);
         if (state == GameState.VICTORY) renderOverlay("VICTORY!", new Color(0.7f, 0f, 1f, 1f));
         if (state == GameState.DOMAIN_EXPANSION) renderDomainText(stateTimer);
     }
 
-    private void renderHUD(Player player, LevelManager levelMgr) {
+    private void renderHUD(Player player, LevelManager levelMgr, GameState state,  float stateTimer, boolean inTransition, float transitionTime) {
         float pad = Constants.UI_PADDING;
         float barW = Constants.BAR_WIDTH;
         float barH = Constants.BAR_HEIGHT;
 
         shape.begin(ShapeType.Filled);
+        shape.setColor(Color.DARK_GRAY);
+        shape.rect(pad, Constants.SCREEN_HEIGHT - pad - barH, barW, barH);
+        shape.setColor(Color.GREEN);
+        shape.rect(pad, Constants.SCREEN_HEIGHT - pad - barH, barW * (player.getHp() / player.getMaxHp()), barH);
 
+        float ceY = Constants.SCREEN_HEIGHT - pad - barH * 2 - 10;
+        shape.setColor(Color.DARK_GRAY);
+        shape.rect(pad, ceY, barW, barH);
+        float ceRatio = Math.min(1f, player.getCursedEnergy() / Constants.CE_NEEDED_FOR_DOMAIN);
+        shape.setColor(player.isDomainReady() ? Color.WHITE : new Color(0.5f, 0f, 0.8f, 1f));
+        shape.rect(pad, ceY, barW * ceRatio, barH);
+
+        renderAbilitiesUI(player);
         shape.end();
-
         batch.begin();
+
+        float size = 60f;
+        float gap = 20f;
+        float totalWidth = size * 3 + gap * 2;
+        float startX = (Constants.SCREEN_WIDTH - totalWidth) / 2f;
+        float y = 30f + size / 2f + 5f;
+
         ResourceManager rm = ResourceManager.getInstance();
-        rm.getUiFont().draw(batch, "HP", pad, Constants.SCREEN_HEIGHT - 2f);
-        rm.getUiFont().draw(batch, "CE " + (int)player.getCursedEnergy(), pad, Constants.SCREEN_HEIGHT - barH - 8f);
+
+        rm.getUiFont().draw(batch, "Q", startX + size/2f + 10, y);
+        rm.getUiFont().draw(batch, "E", startX + size + gap + size/2f - 5, y);
+        rm.getUiFont().draw(batch, "X", startX + (size + gap)*2 + size/2f - 27, y);
+
+        batch.end();
+        batch.begin();
+
+        rm.getUiFont().draw(batch, "HP", pad, Constants.SCREEN_HEIGHT - 25f);
+        rm.getUiFont().draw(batch, "CE " + (int)player.getCursedEnergy(), pad, Constants.SCREEN_HEIGHT - barH - 40f);
         rm.getUiFont().draw(batch, "Lives: " + player.getLives(), Constants.SCREEN_WIDTH - 110f, Constants.SCREEN_HEIGHT - 2f);
 
-        if (player.isDomainReady()) rm.getTitleFont().draw(batch, "[E] DOMAIN!", pad, barW - 10f);
+        if (player.isDomainReady()) rm.getTitleFont().draw(batch, "[Z] DOMAIN!", pad, ceY - 10f);
 
         if (player.getCeMultiplier() > 1.0f) {
             rm.getUiFont().setColor(Color.CYAN);
-            rm.getUiFont().draw(batch, "BUFF: x1.5 CE", pad, barW - 15);
+            rm.getUiFont().draw(batch, "BUFF: x1.5 CE", pad, ceY - 15);
             rm.getUiFont().setColor(Color.WHITE);
         }
 
@@ -120,16 +156,39 @@ public class RenderManager {
                         levelMgr.getCurrentNPC().getPosition().y + 110);
             }
         }
+        if (inTransition) {
+            rm.getTitleFont().setColor(Color.GOLD);
+            rm.getTitleFont().draw(batch, "SIGUIENTE NIVEL EN: " + (int)(transitionTime + 1),
+                    Constants.SCREEN_WIDTH / 2f - 200, Constants.SCREEN_HEIGHT / 2f);
+            rm.getTitleFont().setColor(Color.WHITE);
+        }
         batch.end();
     }
-    private void renderCooldownPips(Player player) {
-        float baseX = Constants.UI_PADDING;
-        float baseY = 20f;
-        float w = 55f, h = 12f, gap = 65f;
+    private void renderAbilitiesUI(Player player) {
+        float size = 40f;
+        float gap = 20f;
 
-        drawCooldownBar(baseX, baseY, w, h, player.getRedCooldown(), Constants.RED_COOLDOWN, Color.RED, "Z");
-        drawCooldownBar(baseX + gap, baseY, w, h, player.getBlueCooldown(), Constants.BLUE_COOLDOWN, Color.BLUE, "X");
-        drawCooldownBar(baseX + gap * 2, baseY, w, h, player.getPurpleCooldown(), Constants.PURPLE_COOLDOWN, Color.PURPLE, "C");
+        float totalWidth = size * 3 + gap * 2;
+        float startX = (Constants.SCREEN_WIDTH - totalWidth) / 2f;
+        float y = 30f;
+
+        drawAbilityBox(startX, y, size, player.getRedCooldown(), Constants.RED_COOLDOWN, Color.RED, "Q");
+        drawAbilityBox(startX + size + gap, y, size, player.getBlueCooldown(), Constants.BLUE_COOLDOWN, Color.BLUE, "E");
+        drawAbilityBox(startX + (size + gap) * 2, y, size, player.getPurpleCooldown(), Constants.PURPLE_COOLDOWN, Color.PURPLE, "X");
+    }
+
+    private void drawAbilityBox(float x, float y, float size, float cd, float maxCd, Color color, String key) {
+
+
+        shape.setColor(Color.BLACK);
+        shape.rect(x, y, size, size);
+
+        float ratio = 1f - (cd / maxCd);
+        shape.setColor(cd <= 0 ? color : color.cpy().mul(0.3f, 0.3f, 0.3f, 1f));
+        shape.rect(x, y, size * ratio, size);
+
+
+        shape.rect(x, y, size, size);
     }
 
     private void drawCooldownBar(float x, float y, float w, float h, float cd, float max, Color col, String label) {
@@ -197,7 +256,7 @@ public class RenderManager {
 
                 batch.begin();
                 ResourceManager.getInstance().getUiFont().draw(batch, "PULSA [F] PARA HABLAR CON " + name,
-                        Constants.SCREEN_WIDTH / 2f - 160f, 60f);
+                         levelMgr.getCurrentNPC().getPosition().x / 2f - 25f, levelMgr.getCurrentNPC().getPosition().y  - 20f);
                 batch.end();
             }
         }
@@ -222,6 +281,21 @@ public class RenderManager {
         batch.begin();
         ResourceManager.getInstance().getTitleFont().draw(batch, "INFINITE VOID", Constants.SCREEN_WIDTH/2f - 150, Constants.SCREEN_HEIGHT/2f + 100);
         batch.end();
+    }
+    public void renderCutIn(SpriteBatch batch, float cutInX, float timer) {
+        if (timer <= 0) return;
+
+        TextureRegion cutIn = ResourceManager.getInstance().getRegion("gojo_domain");
+        if (cutIn != null) {
+            batch.begin();
+            shape.begin(ShapeRenderer.ShapeType.Filled);
+            shape.setColor(0, 0, 0, 0.5f);
+            shape.rect(0, Constants.SCREEN_HEIGHT/2f - 100, Constants.SCREEN_WIDTH, 200);
+            shape.end();
+
+            batch.draw(cutIn, cutInX, Constants.SCREEN_HEIGHT / 2f - 100f, 800, 200);
+            batch.end();
+        }
     }
     public void dispose() {
         if (batch != null) batch.dispose();
