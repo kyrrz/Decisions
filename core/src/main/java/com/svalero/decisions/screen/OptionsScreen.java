@@ -44,26 +44,26 @@ public class OptionsScreen implements Screen {
 
         Color colorVol = (selectedOption == 0) ? Color.YELLOW : Color.WHITE;
         rm.getUiFont().setColor(colorVol);
-        rm.getUiFont().draw(batch, "VOLUMEN MAESTRO: " + (int)(config.getMasterVolume() * 100) + "%", 400f, 600f);
+        rm.getUiFont().draw(batch, "VOLUMEN MAESTRO: " + (int)(config.getMasterVolume() * 100) + "%", 400f, 500f);
 
         Color colorDif = (selectedOption == 1) ? Color.YELLOW : Color.WHITE;
         rm.getUiFont().setColor(colorDif);
         String difText = config.getDifficultyMultiplier() == 1.0f ? "FACIL" : (config.getDifficultyMultiplier() == 1.5f ? "NORMAL" : "DIFICIL");
-        rm.getUiFont().draw(batch, "DIFICULTAD: " + difText, 400f, 500f);
+        rm.getUiFont().draw(batch, "DIFICULTAD: " + difText, 400f, 400f);
 
         Color colorBack = (selectedOption == 2) ? Color.YELLOW : Color.WHITE;
         rm.getUiFont().setColor(colorBack);
-        rm.getUiFont().draw(batch, "<- VOLVER AL MENU", 400f, 350f);
+        rm.getUiFont().draw(batch, "<- VOLVER AL MENU", 400f, 300f);
 
-        rm.getSmallFont().draw(batch, "Usa ARRIBAS/ABAJO para seleccionar y IZQUIERDA/DERECHA para cambiar valores", 400f, 200f);
+        rm.getSmallFont().draw(batch, "Usa ARRIBAS/ABAJO para seleccionar y IZQUIERDA/DERECHA para cambiar valores", 400f, 150f);
         batch.end();
 
         shape.setProjectionMatrix(batch.getProjectionMatrix());
         shape.begin(ShapeRenderer.ShapeType.Filled);
         shape.setColor(Color.GRAY);
-        shape.rect(800, 585, 200, 20);
+        shape.rect(700, 485, 200, 20);
         shape.setColor(Color.CYAN);
-        shape.rect(800, 585, 200 * config.getMasterVolume(), 20);
+        shape.rect(700, 485, 200 * config.getMasterVolume(), 20);
         shape.end();
     }
 
@@ -89,6 +89,9 @@ public class OptionsScreen implements Screen {
         }
 
         if (selectedOption == 2 && Gdx.input.isKeyJustPressed(Keys.ENTER)) {
+            game.setScreen(new MainMenuScreen(game));
+        }
+        if (Gdx.input.isKeyJustPressed(Keys.ESCAPE)) {
             game.setScreen(new MainMenuScreen(game));
         }
     }

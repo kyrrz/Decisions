@@ -8,7 +8,7 @@ public class Constants {
     public static final String TITLE       = "Jujutsu Kaisen: Domain Expansion";
 
     public static final float GRAVITY          = -650f;
-    public static final float GROUND_Y         = 80f;
+    public static final float GROUND_Y         = 100f;
     public static final float TILE_SIZE        = 32f;
 
     public static final float PLAYER_SPEED     = 180f;
@@ -30,6 +30,7 @@ public class Constants {
     public static final float PURPLE_COOLDOWN= 5f;
 
     public static final float DOMAIN_DAMAGE  = 999f;
+    public static final float DOMAIN_DURATION = 6.0f;
 
     public static final float ENEMY_SPEED    = 70f;
     public static final float ENEMY_HP       = 40f;
@@ -65,11 +66,11 @@ public class Constants {
     public static final float YUTA_BUFF_DURATION = 60f;
     public static final float YUTA_INTERACT_RANGE = 55f;
 
-    public static final float GETO_WIDTH = 45f;
+    public static final float GETO_WIDTH = 75f;
     public static final float GETO_HEIGHT = 150f;
 
-    public static final float YUJI_WIDTH = 48f;
-    public static final float YUJI_HEIGHT = 75f;
+    public static final float YUJI_WIDTH = 85f;
+    public static final float YUJI_HEIGHT = 120f;
 
     public static final float UI_PADDING     = 40f;
     public static final float BAR_WIDTH      = 300f;

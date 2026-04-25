@@ -33,6 +33,7 @@ public class Enemy extends Character {
     private float hurtTimer;
     private boolean isBoss;
     private float knockbackTimer;
+    private boolean frozen = false;
 
     private float teleportCooldown;
     private float skillTimer;
@@ -54,6 +55,7 @@ public class Enemy extends Character {
         this.slashHitbox  = new com.badlogic.gdx.math.Rectangle(0, 0, 0, 0);
         this.teleportCooldown = Constants.TOJI_TELEPORT_CD;
         this.slashCooldown    = Constants.SUKUNA_SLASH_CD;
+
     }
 
     private static float widthFor(EnemyType t)  { return t == EnemyType.TOJI ? Constants.TOJI_WIDTH   : t == EnemyType.SUKUNA ? Constants.SUKUNA_WIDTH  : Constants.ENEMY_WIDTH;  }
@@ -63,6 +65,7 @@ public class Enemy extends Character {
     @Override
     public void update(float delta) {
         if (!alive) { if (!dropped) dropItems(); return; }
+        if (frozen) return ;
         if (activationTimer > 0) {
             activationTimer -= delta;
             AnimationManager.getInstance().update(entityId, delta);
@@ -206,9 +209,8 @@ public class Enemy extends Character {
 
         TextureRegion frame = am.getFrame(animKey, entityId);
         if (frame == null) return;
-
-
-        if (state == EnemyState.SLASH_WINDUP) batch.setColor(Color.ORANGE);
+        if (frozen) batch.setColor(0.2f, 0.2f, 1f, 1f);
+        else if (state == EnemyState.SLASH_WINDUP) batch.setColor(Color.ORANGE);
         else if (state == EnemyState.SLASH_ACTIVE || state == EnemyState.STAB) batch.setColor(Color.RED);
         else if (state == EnemyState.TELEPORT_START) batch.setColor(1f, 1f, 1f, 0.35f);
         else if (hurtTimer > 0) batch.setColor(1f, 0.3f, 0.3f, 1f);

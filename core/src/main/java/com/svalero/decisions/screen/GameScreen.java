@@ -164,6 +164,7 @@ public class GameScreen implements Screen {
             inTransition = true;
             transitionTimer = 3.0f;
         }
+
     }
 
     private void advanceLevel() {
@@ -173,6 +174,8 @@ public class GameScreen implements Screen {
         }
         startLevel(currentLevel + 1);
     }
+
+
 
     @Override public void show()              {}
     @Override public void resize(int w, int h) {}

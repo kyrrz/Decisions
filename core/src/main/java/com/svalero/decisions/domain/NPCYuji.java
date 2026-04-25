@@ -22,8 +22,7 @@ public class NPCYuji extends NPC {
     public void renderSprite(SpriteBatch batch) {
         TextureRegion region = ResourceManager.getInstance().getRegion(ResourceManager.SPR_YUJI);
         if (region != null) {
-            float bob = (float) Math.sin(bobTimer * 3f) * 2f;
-            batch.draw(region, position.x, position.y + bob, bounds.width, bounds.height);
+            batch.draw(region, position.x, position.y , bounds.width, bounds.height);
         }
     }
 }
