@@ -78,7 +78,7 @@ public class MainMenuScreen implements Screen {
             game.setScreen(new OptionsScreen(game));
         }
         if (Gdx.input.isKeyJustPressed(Keys.ENTER) || Gdx.input.isKeyJustPressed(Keys.SPACE)) {
-            game.setScreen(new GameScreen());
+            game.setScreen(new GameScreen(game));
             dispose();
         }
     }

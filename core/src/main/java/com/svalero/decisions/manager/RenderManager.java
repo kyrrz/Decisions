@@ -85,15 +85,7 @@ public class RenderManager {
 
         renderHUD(player, levelMgr,state, stateTimer, inTransition, transitionTimer);
         renderNPCInteraction(player, levelMgr);
-
-        if (cutInTimer > 0) {
-            batch.begin();
-            TextureRegion cutIn = ResourceManager.getInstance().getRegion("gojo_domain");
-            if (cutIn != null) {
-                batch.draw(cutIn, cutInX, Constants.SCREEN_HEIGHT / 2f - 100f, 800, 200);
-            }
-            batch.end();
-        }
+        renderCutIn(cutInX, cutInTimer, levelMgr.getCurrentLevel(), player);
         if (state == GameState.GAME_OVER) renderOverlay("GAME OVER", Color.RED);
         if (state == GameState.VICTORY) renderOverlay("VICTORY!", new Color(0.7f, 0f, 1f, 1f));
         if (state == GameState.DOMAIN_EXPANSION) renderDomainText(stateTimer);
@@ -162,7 +154,27 @@ public class RenderManager {
                     Constants.SCREEN_WIDTH / 2f - 200, Constants.SCREEN_HEIGHT / 2f);
             rm.getTitleFont().setColor(Color.WHITE);
         }
+        renderTimer(batch);
         batch.end();
+    }
+    private void renderTimer(SpriteBatch batch) {
+        TimerManager tm = TimerManager.getInstance();
+        if (!tm.isRunning() && !tm.isFinished()) return;
+
+        String timeStr = tm.getFormatted();
+        float textX = Constants.SCREEN_WIDTH / 2f - 55f;
+        float textY = Constants.SCREEN_HEIGHT - 5f;
+
+        if (tm.isRunning()) {
+            float pulse = 0.5f + 0.5f * (float) Math.sin(tm.getElapsed() * 3f);
+            ResourceManager.getInstance().getUiFont().setColor(
+                    new Color(1f, pulse, 1f, 1f));
+        } else {
+            ResourceManager.getInstance().getUiFont().setColor(Color.GOLD);
+        }
+
+        ResourceManager.getInstance().getUiFont().draw(batch, "Time: " + timeStr, textX, textY);
+        ResourceManager.getInstance().getUiFont().setColor(Color.WHITE);
     }
     private void renderAbilitiesUI(Player player) {
         float size = 40f;
@@ -282,20 +294,45 @@ public class RenderManager {
         ResourceManager.getInstance().getTitleFont().draw(batch, "INFINITE VOID", Constants.SCREEN_WIDTH/2f - 150, Constants.SCREEN_HEIGHT/2f + 100);
         batch.end();
     }
-    public void renderCutIn(SpriteBatch batch, float cutInX, float timer) {
-        if (timer <= 0) return;
+    private void renderCutIn(float cutInX, float cutInTimer, int currentLevel, Player player) {
+        if (cutInTimer <= 0f) return;
 
-        TextureRegion cutIn = ResourceManager.getInstance().getRegion("gojo_domain");
-        if (cutIn != null) {
-            batch.begin();
-            shape.begin(ShapeRenderer.ShapeType.Filled);
-            shape.setColor(0, 0, 0, 0.5f);
-            shape.rect(0, Constants.SCREEN_HEIGHT/2f - 100, Constants.SCREEN_WIDTH, 200);
-            shape.end();
+        TextureRegion cutIn;
+        String titleText = "";
+        if (player.isDomainActive()) {
+            cutIn = ResourceManager.getInstance().getRegion(ResourceManager.SPR_DOMAIN_EXPANSION);
+            titleText = "INFINITE VOID";
+        } else if (currentLevel == 3) {
 
-            batch.draw(cutIn, cutInX, Constants.SCREEN_HEIGHT / 2f - 100f, 800, 200);
-            batch.end();
+            cutIn = new TextureRegion(ResourceManager.getInstance().getTexture("cutin_sukuna"));
+            titleText = "THE STRONGEST VS THE KING";
+        } else {
+            cutIn = new TextureRegion(ResourceManager.getInstance().getTexture("cutin_toji"));
+            titleText = "GOJO VS TOJI";
         }
+        if (cutIn == null) return;
+
+        float imgW = 800f;
+        float imgH = 200f;
+        float imgY = Constants.SCREEN_HEIGHT / 2f - imgH / 2f;
+
+        shape.begin(ShapeRenderer.ShapeType.Filled);
+        shape.setColor(0f, 0f, 0f, 0.85f);
+        shape.rect(0, imgY - 10f, Constants.SCREEN_WIDTH, imgH + 20f);
+        shape.end();
+
+        batch.begin();
+        float alpha = cutInTimer < 0.4f ? cutInTimer / 0.4f : 1f;
+        batch.setColor(1f, 1f, 1f, alpha);
+        batch.draw(cutIn, cutInX, imgY, imgW, imgH);
+
+
+
+        ResourceManager.getInstance().getTitleFont().setColor(new Color(1f, 1f, 1f, alpha));
+        ResourceManager.getInstance().getTitleFont().draw(batch, titleText, cutInX + 50f, imgY + imgH + 60f);
+
+        batch.setColor(Color.WHITE);
+        batch.end();
     }
     public void dispose() {
         if (batch != null) batch.dispose();
