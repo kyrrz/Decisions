@@ -9,7 +9,8 @@ import lombok.Getter;
 public class ConfigurationManager {
 
     private static ConfigurationManager instance;
-
+    private float masterVolume = 0.5f;
+    private float difficultyMultiplier = 1.0f;
     private float enemyDamageMultiplier = 1f;
     private float enemySpeedMultiplier  = 1f;
     private float playerDamageMultiplier= 1f;
@@ -55,7 +56,7 @@ public class ConfigurationManager {
         return levels[idx];
     }
 
-    public int getTotalLevels() { return levels.length; }
-
-
+    public void resetGame() {
+        LevelManager.getInstance().loadLevel(0);
+    }
 }

@@ -1,40 +1,35 @@
 package com.svalero.decisions.screen;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Screen;
+import com.svalero.decisions.manager.ConfigurationManager;
 
-public class ConfigurationScreen implements Screen {
+public abstract class ConfigurationScreen implements Screen {
+    private float volume;
+
     @Override
     public void show() {
-
+        volume = ConfigurationManager.getInstance().getMasterVolume();
     }
 
     @Override
-    public void render(float v) {
+    public void render(float delta) {
 
-    }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.UP)) {
+            volume = Math.min(1f, volume + 0.1f);
+            ConfigurationManager.getInstance().setMasterVolume(volume);
+            System.out.println("Volumen: " + volume);
+        }
 
-    @Override
-    public void resize(int i, int i1) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.DOWN)) {
+            volume = Math.max(0f, volume - 0.1f);
+            ConfigurationManager.getInstance().setMasterVolume(volume);
+            System.out.println("Volumen: " + volume);
+        }
 
-    }
 
-    @Override
-    public void pause() {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
 
-    }
-
-    @Override
-    public void resume() {
-
-    }
-
-    @Override
-    public void hide() {
-
-    }
-
-    @Override
-    public void dispose() {
-
-    }
-}
+        }
+    }}

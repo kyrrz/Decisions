@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.svalero.decisions.Decisions;
+import com.svalero.decisions.manager.AudioManager;
 import com.svalero.decisions.manager.ResourceManager;
 import com.svalero.decisions.util.Constants;
 
@@ -24,6 +25,7 @@ public class MainMenuScreen implements Screen {
         this.batch = new SpriteBatch();
         this.shape = new ShapeRenderer();
         ResourceManager.getInstance().loadAll();
+        AudioManager.getInstance().load();
     }
 
     @Override
@@ -70,9 +72,11 @@ public class MainMenuScreen implements Screen {
         rm.getUiFont().setColor(new Color(1f, 1f, 0.2f, alpha));
         rm.getUiFont().draw(batch, "PRESS ENTER TO START",
             Constants.SCREEN_WIDTH / 2f - 120f, 80f);
-
+        rm.getSmallFont().draw(batch, "PULSA [O] PARA OPCIONES", Constants.SCREEN_WIDTH / 2f - 80f, 120f);
         batch.end();
-
+        if (Gdx.input.isKeyJustPressed(Keys.O)) {
+            game.setScreen(new OptionsScreen(game));
+        }
         if (Gdx.input.isKeyJustPressed(Keys.ENTER) || Gdx.input.isKeyJustPressed(Keys.SPACE)) {
             game.setScreen(new GameScreen());
             dispose();

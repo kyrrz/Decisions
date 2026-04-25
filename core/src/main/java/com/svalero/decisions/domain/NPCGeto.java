@@ -13,7 +13,7 @@ public class NPCGeto extends NPC {
 
     @Override
     public void interact(Player player) {
-
+        player.setCursedEnergy(player.getCursedEnergy() + 50f);
         this.dialogOpen = true;
         this.dialogueTimer = DIALOGUE_DURATION;
         this.buffGiven = true;

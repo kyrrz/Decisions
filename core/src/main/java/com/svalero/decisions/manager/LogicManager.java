@@ -62,11 +62,9 @@ public class LogicManager {
 
 
 
-    private void checkCollisions(Player player, LevelManager levelMgr) {
+    public void checkCollisions(Player player, LevelManager levelMgr) {
         List<Enemy> enemies = levelMgr.getEnemies();
         Enemy boss = levelMgr.getBoss();
-        float dmgMul = ConfigurationManager.getInstance().getEnemyDamageMultiplier();
-
 
         List<Enemy> allEnemies = new ArrayList<>(enemies);
         if (boss != null) allEnemies.add(boss);
@@ -74,29 +72,16 @@ public class LogicManager {
         for (Enemy e : allEnemies) {
             if (!e.isAlive()) continue;
 
-            if (e.getSlashHitbox().width > 0 && e.getSlashHitbox().overlaps(player.getBounds())) {
-                if (e.canAttackMelee()) {
-                    player.takeDamage(e.getMeleeDamage() * dmgMul);
-                }
-            }
+            boolean hitByBody = e.getBounds().overlaps(player.getBounds());
+            boolean hitBySkill = (e.getSlashHitbox().width > 0 && e.getSlashHitbox().overlaps(player.getBounds()));
 
-            if (e.getBounds().overlaps(player.getBounds())) {
-                if (e.canAttackMelee()) {
-                    player.takeDamage(e.getMeleeDamage() * dmgMul);
-                }
-            }
-            if (e.getType() == EnemyType.SUKUNA && e.getState() == EnemyState.SLASH_ACTIVE) {
-                if (e.getSlashHitbox().overlaps(player.getBounds())) {
-                    if (player.getInvincibilityTimer() <= 0) {
-                        player.takeDamage(Constants.SUKUNA_SLASH_DAMAGE);
-                    }
-                }
+            if (hitByBody || hitBySkill) {
+                e.attack(player);
             }
         }
 
         resolvePlatformCollision(player, levelMgr.getPlatforms());
-        for (Enemy e : enemies) resolvePlatformCollision(e, levelMgr.getPlatforms());
-        if (boss != null)       resolvePlatformCollision(boss, levelMgr.getPlatforms());
+        for (Enemy e : allEnemies) resolvePlatformCollision(e, levelMgr.getPlatforms());
 
         handlePlayerProjectiles(player, enemies, boss);
         handleEnemyProjectiles(player, enemies, boss);

@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.svalero.decisions.manager.AudioManager;
 import com.svalero.decisions.manager.ResourceManager;
 import com.svalero.decisions.util.Constants;
 import com.svalero.decisions.util.Decisions.AttackType;
@@ -40,6 +41,7 @@ public class Player extends Character {
     private boolean domainActive;
     public static final float DOMAIN_DURATION = 3.0f;
     public static final float INVINCIBILITY_DURATION = 0.5f;
+    private float stateTime = 0f;
 
     public void restoreFullCE() {
         setCursedEnergy(100f);
@@ -104,6 +106,7 @@ public class Player extends Character {
 
     @Override
     public void update(float delta) {
+        stateTime += delta;
         if (!alive) return;
 
         if (hurtTimer > 0) hurtTimer -= delta;
@@ -153,19 +156,23 @@ public class Player extends Character {
             onGround = false;
         }
 
-        if (Gdx.input.isKeyJustPressed(Keys.Z) && redCooldown <= 0f) {
+        if (Gdx.input.isKeyJustPressed(Keys.Q) && redCooldown <= 0f) {
+            AudioManager.getInstance().playSound("red");
             fireAttack(AttackType.RED);
             redCooldown = Constants.RED_COOLDOWN;
         }
-        if (Gdx.input.isKeyJustPressed(Keys.X) && blueCooldown <= 0f) {
+        if (Gdx.input.isKeyJustPressed(Keys.E) && blueCooldown <= 0f) {
+            AudioManager.getInstance().playSound("blue");
             fireAttack(AttackType.BLUE);
             blueCooldown = Constants.BLUE_COOLDOWN;
         }
-        if (Gdx.input.isKeyJustPressed(Keys.C) && purpleCooldown <= 0f) {
+        if (Gdx.input.isKeyJustPressed(Keys.X) && purpleCooldown <= 0f) {
+            AudioManager.getInstance().playSound("purple");
             fireAttack(AttackType.PURPLE);
             purpleCooldown = Constants.PURPLE_COOLDOWN;
         }
-        if (Gdx.input.isKeyJustPressed(Keys.E) && domainReady && !domainActive) {
+        if (Gdx.input.isKeyJustPressed(Keys.Z) && domainReady && !domainActive) {
+            AudioManager.getInstance().playSound("domain");
             activateDomain();
         }
         playerState = !onGround ? PlayerState.JUMPING : (moving ? PlayerState.RUNNING : PlayerState.IDLE);
@@ -192,14 +199,27 @@ public class Player extends Character {
 
         TextureRegion region = ResourceManager.getInstance().getRegion(ResourceManager.SPR_GOJO);
         if (region != null) {
+            float bob = 0;
+            float rotation = 0;
+            if (Math.abs(velocity.x) > 0.1f) {
+                rotation = (float) Math.sin(stateTime * 10f) * 5f;
+            } else {
+                bob = (float) Math.sin(stateTime * 3f) * 6f;
+            }
             float x = position.x;
             float w = bounds.width;
             if (facing == Direction.LEFT && !region.isFlipX()) region.flip(true, false);
             if (facing == Direction.RIGHT && region.isFlipX()) region.flip(true, false);
 
-            batch.draw(region, x, position.y, w, bounds.height);
+            batch.draw(region,
+                    position.x, position.y + bob,
+                    bounds.width / 2f, bounds.height / 2f,
+                    bounds.width, bounds.height,
+                    1f, 1f,
+                    rotation);
         }
-    }
+        }
+
 
     public void renderProjectiles(ShapeRenderer shape) {
         for (PlayerProjectile p : projectiles) {
