@@ -24,6 +24,8 @@ public class AudioManager {
             loadSound("blue", "sounds/ao.ogg");
             loadSound("red", "sounds/aka.ogg");
             loadSound("purple", "sounds/murasaki.ogg");
+            loadSound("toji_attack", "sounds/toji_attack.ogg");
+            loadSound("sukuna_attack", "sounds/sukuna_attack.ogg");
             loadMusic("sounds/background.ogg");
 
     }catch (Exception e){
@@ -53,7 +55,18 @@ public class AudioManager {
     }
     public void playMusic() {
         if (backgroundMusic != null) {
+            float vol = ConfigurationManager.getInstance().getMasterVolume();
+            backgroundMusic.setVolume(vol);
             backgroundMusic.play();
+        }
+    }
+    public void updateMusicVolume() {
+        if (backgroundMusic != null) {
+            float vol = ConfigurationManager.getInstance().getMasterVolume();
+            backgroundMusic.setVolume(vol);
+            System.out.println("EXITO: Volumen actualizado a: " + vol);
+        } else {
+            System.out.println("ERROR: backgroundMusic es NULL en el Manager");
         }
     }
 

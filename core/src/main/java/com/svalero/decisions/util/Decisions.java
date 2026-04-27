@@ -37,7 +37,8 @@ public class Decisions {
         TELEPORT_END,
         STAB,
         SLASH_WINDUP,
-        SLASH_ACTIVE
+        SLASH_ACTIVE,
+        SPIRIT_BOMB
     }
 
     public enum EnemyType{

@@ -32,16 +32,16 @@ public class Constants {
     public static final float DOMAIN_DAMAGE  = 999f;
     public static final float DOMAIN_DURATION = 6.0f;
 
-    public static final float ENEMY_SPEED    = 70f;
+    public static final float ENEMY_SPEED    = 40f;
     public static final float ENEMY_HP       = 40f;
     public static final float ENEMY_DAMAGE   = 10f;
-    public static final float ENEMY_WIDTH    = 40f;
-    public static final float ENEMY_HEIGHT   = 130f;
+    public static final float ENEMY_WIDTH    = 50f;
+    public static final float ENEMY_HEIGHT   = 80f;
 
 
     public static final float TOJI_HP      = 220f;
     public static final float TOJI_DAMAGE  = 22f;
-    public static final float TOJI_WIDTH   = 140f;
+    public static final float TOJI_WIDTH   = 80f;
     public static final float TOJI_HEIGHT  = 160f;
     public static final float TOJI_SPEED   = 80f;
     public static final float TOJI_TELEPORT_CD = 2.0f;
@@ -57,14 +57,11 @@ public class Constants {
     public static final float SUKUNA_SLASH_WARNING = 1.5f;
     public static final float SUKUNA_SLASH_DAMAGE = 55f;
     public static final float SUKUNA_SLASH_HEIGHT = 70f;
-    public static final float SUKUNA_SLASH_WIDTH = 180f;
-    public static final float SUKUNA_SLASH_SAFE_Y = 180f;
 
-    public static final float YUTA_WIDTH = 40f;
-    public static final float YUTA_HEIGHT = 80f;
-    public static final float YUTA_CE_MULT = 1.5f;
-    public static final float YUTA_BUFF_DURATION = 60f;
-    public static final float YUTA_INTERACT_RANGE = 55f;
+
+    public static final float YUTA_WIDTH = 70f;
+    public static final float YUTA_HEIGHT = 110f;
+
 
     public static final float GETO_WIDTH = 75f;
     public static final float GETO_HEIGHT = 150f;

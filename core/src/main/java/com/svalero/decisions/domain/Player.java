@@ -44,7 +44,7 @@ public class Player extends Character {
     private AttackType  lastAttack;
     private float   domainTimer;
     private boolean domainActive;
-
+    private boolean isDropping = false;
     public static class PlayerProjectile {
         public com.badlogic.gdx.math.Vector2   pos;
         public com.badlogic.gdx.math.Vector2   vel;
@@ -53,6 +53,7 @@ public class Player extends Character {
         public float     damage;
         public AttackType type;
         public float      radius;
+
 
         public PlayerProjectile(float x, float y, float dirX, AttackType type) {
             this.type   = type;
@@ -69,7 +70,7 @@ public class Player extends Character {
             switch (t) { case RED: return Constants.RED_DAMAGE; case BLUE: return Constants.BLUE_DAMAGE; default: return Constants.PURPLE_DAMAGE; }
         }
         private static float radiusFor(AttackType t) {
-            switch (t) { case RED: return 10f; case BLUE: return 12f; default: return 22f; }
+            switch (t) { case RED: return 10f; case BLUE: return 12f; default: return 33f; }
         }
 
         public void update(float delta) {
@@ -129,6 +130,11 @@ public class Player extends Character {
         if ((Gdx.input.isKeyJustPressed(Keys.SPACE) || Gdx.input.isKeyJustPressed(Keys.UP)
                 || Gdx.input.isKeyJustPressed(Keys.W)) && onGround) {
             velocity.y = Constants.PLAYER_JUMP; onGround = false;
+        }
+        if (Gdx.input.isKeyPressed(Keys.S) || Gdx.input.isKeyJustPressed(Keys.DOWN)) {
+            isDropping = true;
+        } else {
+            isDropping = false;
         }
 
         if (Gdx.input.isKeyJustPressed(Keys.Q) && redCooldown    <= 0f) {

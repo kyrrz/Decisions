@@ -102,7 +102,7 @@ public class ResourceManager implements Disposable {
             sliceSukunaAnimations(sukunaSheet);
         }
 
-        Texture spiritSheet = loadSheetWithBgRemoval("spirit_sprites.png", 0x00FF00FF, 20);
+        Texture spiritSheet = loadSheetWithBgRemoval("spirits_sprites_2.png", 0xBCC8C2, 20);
         if (spiritSheet != null) {
             textures.put("sheet_spirit", spiritSheet);
             sliceSpiritAnimations(spiritSheet);
@@ -193,12 +193,13 @@ public class ResourceManager implements Disposable {
     private void sliceSpiritAnimations(Texture sheet) {
         AnimationManager am = AnimationManager.getInstance();
 
-        int w = 50; int h = 80;    int sX = 5;
+        int w = 60; int h = 80;    int sX = 5;
         int sY = 22;
-        int gX = 2;
-        int gY = 18;
-        am.register("spirit_idle", extractRow(sheet, 0, 0, 4, w, h, sX, sY, gX, gY), 0.15f);
-        am.register("spirit_walk", extractRow(sheet, 1, 0, 4, w, h, sX, sY, gX, gY), 0.15f);
+        int gX = 0;
+        int gY = -11;
+        am.register("spirit_idle", extractRow(sheet, 1, 0, 4, w, h, 40, sY, gX, -30), 0.16f);
+        am.register("spirit_walk", extractRow(sheet, 2, 0, 6, w, h, 25, sY, 3, gY), 0.15f);
+        am.register("spirit_attack", extractRow(sheet, 3, 0, 7, 75, h, -55, 0, -5, 2), 0.16f, Animation.PlayMode.NORMAL);
     }
     private Array<TextureRegion> extractRow(Texture sheet, int row, int startCol, int count,
                                             int fw, int fh, int startX, int startY, int gapX, int gapY) {
@@ -243,6 +244,11 @@ public class ResourceManager implements Disposable {
         }
         Texture tex = new Texture(pm); pm.dispose();
         return tex;
+    }
+
+    public void stopBackgroundMusic() {
+        AudioManager audioMgr = AudioManager.getInstance();
+        audioMgr.stopMusic();
     }
 
     private void createFonts() {

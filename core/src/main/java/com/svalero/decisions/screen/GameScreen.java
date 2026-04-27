@@ -1,6 +1,7 @@
 package com.svalero.decisions.screen;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.Screen;
 import com.svalero.decisions.Decisions;
@@ -19,6 +20,7 @@ public class GameScreen implements Screen {
     private LogicManager  logicMgr;
     private RenderManager renderMgr;
     private AudioManager   audioMgr;
+    private ConfigurationManager configMgr;
 
     private float   transitionTimer = 0f;
     private boolean inTransition    = false;
@@ -28,6 +30,7 @@ public class GameScreen implements Screen {
     private GameState state;
     private float     stateTimer;
     private int       currentLevel;
+    private boolean   isPaused;
 
     private boolean getoHasSpoken = false;
     private boolean yujiHasSpoken = false;
@@ -77,6 +80,10 @@ public class GameScreen implements Screen {
         stateTimer += delta;
 
         TimerManager.getInstance().update(delta);
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+            if (state == GameState.PLAYING) state = GameState.PAUSED;
+            else if (state == GameState.PAUSED ) state = GameState.PLAYING;
+        }
 
         switch (state) {
             case PLAYING:
@@ -85,11 +92,11 @@ public class GameScreen implements Screen {
                 break;
             case GAME_OVER:
                 if (Gdx.input.isKeyJustPressed(Keys.R)) {
-                    TimerManager.getInstance().reset();
-                    getoHasSpoken = false;
-                    yujiHasSpoken = false;
-                    startLevel(0);
+                    fullReset();
                 }
+                break;
+            case PAUSED:
+                handlePauseInput();
                 break;
             default:
                 break;
@@ -97,7 +104,50 @@ public class GameScreen implements Screen {
 
         renderMgr.render(player, levelMgr, state, stateTimer,
                 inTransition, transitionTimer, cutInX, cutInTimer);
+        }
+
+    private void handlePauseInput() {
+        float vol = ConfigurationManager.getInstance().getMasterVolume();
+        if (Gdx.input.isKeyJustPressed(Input.Keys.UP)) {
+            ConfigurationManager.getInstance().setMasterVolume(Math.min(1f, vol + 0.1f));
+            audioMgr.updateMusicVolume();
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.DOWN)) {
+            ConfigurationManager.getInstance().setMasterVolume(Math.max(0f, vol - 0.1f));
+            audioMgr.updateMusicVolume();
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.M)) {
+            ResourceManager.getInstance().stopBackgroundMusic();
+            game.setScreen(new MainMenuScreen(game));
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.Q)) {
+            Gdx.app.exit();
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.R)) {
+            fullReset();
+        }
+
     }
+
+    private void fullReset() {
+        this.getoHasSpoken = false;
+        this.yujiHasSpoken = false;
+        TimerManager.getInstance().reset();
+        resetPlayerStatus();
+        startLevel(0);
+        this.state = GameState.PLAYING;
+    }
+    private void resetPlayerStatus() {
+        player.setLives(Constants.PLAYER_MAX_LIVES);
+        player.setHp(Constants.PLAYER_MAX_HP);
+        player.setCursedEnergy(0);
+        player.setAlive(true);
+        player.setCeMultiplier(1.0f);
+        player.getPosition().set(100, 100);
+        player.getVelocity().set(0,0);
+    }
+
+
 
     private void updatePlaying(float delta) {
         boolean wasDomainActive = player.isDomainActive();
@@ -131,12 +181,15 @@ public class GameScreen implements Screen {
 
         if (currentLevel == 4 && !yujiHasSpoken
                 && levelMgr.getCurrentNPC() != null
-                && levelMgr.getCurrentNPC().isBuffGiven()) {
+                && levelMgr.getCurrentNPC().isBuffGiven() && !levelMgr.getCurrentNPC().isDialogOpen()) {
             TimerManager.getInstance().stop();
+
             yujiHasSpoken = true;
             float finalTime = TimerManager.getInstance().getElapsed();
+
             game.setScreen(new VictoryScreen(game, finalTime));
             return;
+
         }
         if (inTransition) {
             transitionTimer -= delta;
@@ -181,7 +234,9 @@ public class GameScreen implements Screen {
     @Override public void resize(int w, int h) {}
     @Override public void pause()             {}
     @Override public void resume()            {}
-    @Override public void hide()              {}
+    @Override public void hide()              {
+        ResourceManager.getInstance().stopBackgroundMusic();
+    }
 
     @Override
     public void dispose() {
