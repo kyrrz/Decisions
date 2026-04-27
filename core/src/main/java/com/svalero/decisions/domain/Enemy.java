@@ -1,10 +1,14 @@
 package com.svalero.decisions.domain;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Rectangle;
 import com.svalero.decisions.manager.AnimationManager;
+import com.svalero.decisions.manager.AudioManager;
 import com.svalero.decisions.manager.ConfigurationManager;
 import com.svalero.decisions.manager.ResourceManager;
 import com.svalero.decisions.util.Constants;
@@ -40,7 +44,7 @@ public class Enemy extends Character {
     private float meleeAttackCooldown;
     private float activationTimer = 0f;
 
-    private com.badlogic.gdx.math.Rectangle slashHitbox;
+    private Rectangle slashHitbox;
     private float slashCooldown;
 
     public Enemy(float x, float y, EnemyType type) {
@@ -52,7 +56,7 @@ public class Enemy extends Character {
         this.patrolRight  = x + 120f;
         this.state        = EnemyState.PATROL;
         this.droppedItems = new ArrayList<>();
-        this.slashHitbox  = new com.badlogic.gdx.math.Rectangle(0, 0, 0, 0);
+        this.slashHitbox  = new Rectangle(0, 0, 0, 0);
         this.teleportCooldown = Constants.TOJI_TELEPORT_CD;
         this.slashCooldown    = Constants.SUKUNA_SLASH_CD;
 
@@ -85,14 +89,14 @@ public class Enemy extends Character {
         float dist = Math.abs(player.getPosition().x - position.x);
 
         if (state == EnemyState.TELEPORT_START || state == EnemyState.STAB ||
-                state == EnemyState.SLASH_WINDUP  || state == EnemyState.SLASH_ACTIVE) {
+                state == EnemyState.SLASH_WINDUP  || state == EnemyState.SLASH_ACTIVE || state == EnemyState.SPIRIT_BOMB) {
             handleSpecialStates(delta, player);
             return;
         }
 
         if (type == EnemyType.TOJI   && dist > 150f && teleportCooldown <= 0) { startTeleport(); return; }
         if (type == EnemyType.SUKUNA && dist < 400f && slashCooldown    <= 0) { startSukunaSlash(player); return; }
-
+        if (type == EnemyType.SPIRIT && dist < 100f && meleeAttackCooldown <= 0) { startSpiritBomb(); return; }
         teleportCooldown -= delta;
         slashCooldown    -= delta;
 
@@ -105,6 +109,14 @@ public class Enemy extends Character {
         avoidStacking(allEnemies);
     }
 
+    private void startSpiritBomb() {
+        state = EnemyState.SPIRIT_BOMB;
+        skillTimer = 1.15f;
+        velocity.x = 0;
+        AnimationManager.getInstance().resetTimer(entityId);
+
+    }
+
 
     public void applyKnockback(float forceX, float forceY) {
         this.velocity.x   = forceX;
@@ -115,7 +127,20 @@ public class Enemy extends Character {
 
     private void handleSpecialStates(float delta, Player player) {
         skillTimer -= delta;
+
+        if (type == EnemyType.SUKUNA && state == EnemyState.SLASH_WINDUP) {
+            if (skillTimer > 0.5f) {
+            slashHitbox.set(0, player.getPosition().y, Constants.SCREEN_WIDTH, Constants.SUKUNA_SLASH_HEIGHT);
+            }
+        }
         if (skillTimer <= 0) {
+            if (state == EnemyState.SPIRIT_BOMB) {
+                float jumpForce = 400f;
+                velocity.x = (facing == Direction.RIGHT) ? jumpForce : -jumpForce;
+                state = EnemyState.CHASE;
+                meleeAttackCooldown = 2.0f;
+                return;
+            }
             if (state == EnemyState.TELEPORT_START) {
                 float offset = (player.getFacing() == Direction.RIGHT) ? -50f : 50f;
                 position.x = player.getPosition().x + offset;
@@ -124,13 +149,16 @@ public class Enemy extends Character {
                 state      = EnemyState.STAB;
                 skillTimer = Constants.TOJI_STAB_DURATION;
                 AnimationManager.getInstance().resetTimer(entityId);
+
             } else if (state == EnemyState.STAB) {
                 state = EnemyState.CHASE;
                 teleportCooldown = Constants.TOJI_TELEPORT_CD;
+
             } else if (state == EnemyState.SLASH_WINDUP) {
-                state      = EnemyState.SLASH_ACTIVE;
-                skillTimer = 0.5f;
+                state = EnemyState.SLASH_ACTIVE;
+                skillTimer = 0.4f;
                 AnimationManager.getInstance().resetTimer(entityId);
+
             } else if (state == EnemyState.SLASH_ACTIVE) {
                 state = EnemyState.CHASE;
                 slashCooldown = Constants.SUKUNA_SLASH_CD;
@@ -142,12 +170,16 @@ public class Enemy extends Character {
     private void startTeleport() {
         state = EnemyState.TELEPORT_START; skillTimer = 0.3f;
         AnimationManager.getInstance().resetTimer(entityId);
+        AudioManager.getInstance().playSound("toji_attack");
     }
 
     private void startSukunaSlash(Player player) {
-        state = EnemyState.SLASH_WINDUP; skillTimer = Constants.SUKUNA_SLASH_WARNING;
+        state = EnemyState.SLASH_WINDUP;
+        skillTimer = Constants.SUKUNA_SLASH_WARNING;
         slashHitbox.set(0, player.getPosition().y, Constants.SCREEN_WIDTH, Constants.SUKUNA_SLASH_HEIGHT);
         AnimationManager.getInstance().resetTimer(entityId);
+        AudioManager.getInstance().playSound("sukuna_attack");
+
     }
 
     private void doPatrol(float delta) {
@@ -182,6 +214,7 @@ public class Enemy extends Character {
     public float getMeleeDamage() {
         if (state == EnemyState.STAB)         return Constants.TOJI_STAB_DAMAGE;
         if (state == EnemyState.SLASH_ACTIVE)  return Constants.SUKUNA_SLASH_DAMAGE;
+        if (state == EnemyState.SPIRIT_BOMB)  return Constants.ENEMY_DAMAGE;
         return isBoss ? 15f : 10f;
     }
 
@@ -259,16 +292,21 @@ public class Enemy extends Character {
                     default:            return "sukuna_idle";
                 }
             default:
+                if (state == EnemyState.SPIRIT_BOMB) {
+                    return "spirit_attack";
+                }
                 return (state == EnemyState.CHASE || state == EnemyState.PATROL) ? "spirit_walk" : "spirit_idle";
         }
     }
-    public void attack(Player player) {
-        if (canAttackMelee()) {
-
-            float dmgMul = ConfigurationManager.getInstance().getDifficultyMultiplier();
-            float damage = getMeleeDamage() * dmgMul;
+    public void attack(Player player, float difficultyMul) {
+        if (state == EnemyState.SPIRIT_BOMB) {
+            float damage = getMeleeDamage() * difficultyMul;
             player.takeDamage(damage);
-
+            return;
+        }
+        if (canAttackMelee()) {
+            float damage = getMeleeDamage() * difficultyMul;
+            player.takeDamage(damage);
         }
     }
     private void resetTimerIfAnimChanged(String animKey) {
@@ -279,13 +317,19 @@ public class Enemy extends Character {
     }
 
     public void renderProjectiles(ShapeRenderer shape) {
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+
         if (state == EnemyState.SLASH_WINDUP) {
-            shape.setColor(new Color(1f, 0f, 0f, 0.4f));
-            shape.rect(0, position.y, Constants.SCREEN_WIDTH, Constants.SUKUNA_SLASH_HEIGHT);
+            shape.setColor(new Color(1f, 0f, 0f, 0.2f));
+            shape.rect(slashHitbox.x, slashHitbox.y, slashHitbox.width, slashHitbox.height);
+
         } else if (state == EnemyState.SLASH_ACTIVE) {
-            shape.setColor(Color.CYAN);
-            shape.rect(0, position.y, Constants.SCREEN_WIDTH, Constants.SUKUNA_SLASH_HEIGHT);
+            shape.setColor(new Color(1f, 0f, 0f, 0.8f));
+            shape.rect(slashHitbox.x, slashHitbox.y, slashHitbox.width, slashHitbox.height);
         }
+
+        Gdx.gl.glDisable(GL20.GL_BLEND);
     }
 
 

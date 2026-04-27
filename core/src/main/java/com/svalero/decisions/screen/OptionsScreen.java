@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.svalero.decisions.Decisions;
+import com.svalero.decisions.manager.AudioManager;
 import com.svalero.decisions.manager.ConfigurationManager;
 import com.svalero.decisions.manager.ResourceManager;
 import com.svalero.decisions.util.Constants;
@@ -76,8 +77,16 @@ public class OptionsScreen implements Screen {
         }
 
         if (selectedOption == 0) {
-            if (Gdx.input.isKeyPressed(Keys.LEFT)) config.setMasterVolume(Math.max(0, config.getMasterVolume() - 0.01f));
-            if (Gdx.input.isKeyPressed(Keys.RIGHT)) config.setMasterVolume(Math.min(1, config.getMasterVolume() + 0.01f));
+            float currentVol = config.getMasterVolume();
+            if (Gdx.input.isKeyPressed(Keys.LEFT)) {
+                config.setMasterVolume(Math.max(0, currentVol - 0.01f));
+            }
+            if (Gdx.input.isKeyPressed(Keys.RIGHT)) {
+                config.setMasterVolume(Math.min(1, currentVol + 0.01f));
+            }
+            if (Gdx.input.isKeyPressed(Keys.LEFT) || Gdx.input.isKeyPressed(Keys.RIGHT)) {
+                AudioManager.getInstance().updateMusicVolume();
+            }
         }
 
         if (selectedOption == 1) {

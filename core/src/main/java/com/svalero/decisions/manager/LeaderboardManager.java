@@ -101,7 +101,7 @@ public class LeaderboardManager {
     private void sort() {
         Collections.sort(entries, new Comparator<Entry>() {
             @Override public int compare(Entry a, Entry b) {
-                return Float.compare(a.time, b.time);  
+                return Float.compare(a.time, b.time);
             }
         });
     }

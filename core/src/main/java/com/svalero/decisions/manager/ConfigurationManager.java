@@ -39,9 +39,9 @@ public class ConfigurationManager {
     private final LevelConfig[] levels = {
             new LevelConfig(0, 0, 3, false, 0f),
             new LevelConfig(1, 4,  3, false, 0f),
-            new LevelConfig(2, 6,  3, false, 200f),
-            new LevelConfig(3, 8,  2, true,  400f),
-            new LevelConfig(4, 0,  2, false,  400f),
+            new LevelConfig(2, 6,  3, false, 0f),
+            new LevelConfig(3, 8,  2, true,  0f),
+            new LevelConfig(4, 0,  2, false,  0f),
     };
 
     private ConfigurationManager() {}
@@ -56,7 +56,4 @@ public class ConfigurationManager {
         return levels[idx];
     }
 
-    public void resetGame() {
-        LevelManager.getInstance().loadLevel(0);
-    }
 }

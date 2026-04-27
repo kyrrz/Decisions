@@ -66,24 +66,38 @@ public class LevelManager {
     private void buildScenary(int level) {
         switch (level) {
             case 0, 1:
-                decorations.add(new Rectangle(Constants.SCREEN_WIDTH/2f - 120, 160, 40, 450));
-                decorations.add(new Rectangle(Constants.SCREEN_WIDTH/2f + 80, 160, 40, 450));
-                decorations.add(new Rectangle(Constants.SCREEN_WIDTH/2f - 160, 500, 320, 30));
-                decorations.add(new Rectangle(Constants.SCREEN_WIDTH/2f - 200, 580, 400, 45));
+                decorations.add(new Rectangle(Constants.SCREEN_WIDTH/2f - 120, Constants.GROUND_Y, 40, 450));
+                decorations.add(new Rectangle(Constants.SCREEN_WIDTH/2f + 80, Constants.GROUND_Y, 40, 450));
+                decorations.add(new Rectangle(Constants.SCREEN_WIDTH/2f - 160, 400, 320, 30));
+                decorations.add(new Rectangle(Constants.SCREEN_WIDTH/2f - 200, 520, 400, 45));
                 break;
             case 2:
                 for (int i = 0; i < 8; i++) {
                     float x = 100 + (i * 200);
-                    decorations.add(new Rectangle(x, 150, 25, 750));
+                    decorations.add(new Rectangle(x, Constants.GROUND_Y, 40, 750));
                 }
                 decorations.add(new Rectangle(0, 800, 1600, 15));
                 break;
             case 3:
-                decorations.add(new Rectangle(100, 0, 150, 700));
-                decorations.add(new Rectangle(350, 0, 120, 400));
-                decorations.add(new Rectangle(900, 0, 180, 850));
-                decorations.add(new Rectangle(1300, 0, 100, 550));
+                decorations.add(new Rectangle(100, Constants.GROUND_Y, 150, 700));
+                decorations.add(new Rectangle(350, Constants.GROUND_Y, 120, 400));
+                decorations.add(new Rectangle(900, Constants.GROUND_Y, 180, 850));
+                decorations.add(new Rectangle(1300, Constants.GROUND_Y, 100, 550));
                 break;
+            case 4:
+                float jailX = 700;
+                float jailY = 450;
+                float jailW = 400;
+                float jailH = 250;
+                decorations.add(new Rectangle(jailX, jailY, jailW, jailH));
+
+                decorations.add(new Rectangle(jailX - 20, jailY + jailH, jailW + 40, 20));
+                for (int i = 0; i <= 6; i++) {
+                    decorations.add(new Rectangle(jailX + (i * 65), jailY, 10, jailH));
+                }
+                decorations.add(new Rectangle(100, 0, 150, 800));
+                break;
+
         }
 
     }
@@ -93,28 +107,30 @@ public class LevelManager {
         switch (level) {
 
             case 2:
-                platforms.add(new Rectangle(100, Constants.GROUND_Y + 80, 120, 40));
-                platforms.add(new Rectangle(580, Constants.GROUND_Y + 80, 120, 40));
+                platforms.add(new Rectangle(300, Constants.GROUND_Y + 100, 120, 40));
+                platforms.add(new Rectangle(5000, Constants.GROUND_Y + 100, 120, 40));
                 break;
             case 3:
-                platforms.add(new Rectangle(0, 100, 400, 40));
-                platforms.add(new Rectangle(600, 200, 400, 40));
-                platforms.add(new Rectangle(1200, 100, 400, 40));
+                platforms.add(new Rectangle(0, 200, 400, 40));
+                platforms.add(new Rectangle(600, 400, 400, 40));
+                platforms.add(new Rectangle(1200, 600, 400, 40));
                 break;
             case 4:
-                platforms.add(new Rectangle(300, 300, 200, 16));
+                platforms.add(new Rectangle(300, 200, 200, 16));
+                platforms.add(new Rectangle(450, 400, 150, 16));
+                platforms.add(new Rectangle(700, 450, 400, 20));
                 break;
         }
     }
 
     private void spawnEnemies(int level, LevelConfig cfg) {
-        float[] xPositions = { 200f, 350f, 500f, 620f, 150f, 450f, 680f, 300f };
+        float[] xPositions = { 400f, 350f, 500f, 620f, 150f, 450f, 680f, 700f};
         int count = Math.min(cfg.enemyCount, xPositions.length);
 
         for (int i = 0; i < count; i++) {
             enemies.add(new Enemy(xPositions[i], Constants.GROUND_Y, Decisions.EnemyType.SPIRIT));
         }
-        if (level == 1) boss = new Enemy(Constants.SCREEN_WIDTH - 100f, Constants.GROUND_Y, Decisions.EnemyType.SPIRIT);
+        if (level == 1) boss = new Enemy(Constants.SCREEN_WIDTH - 600f, Constants.GROUND_Y, Decisions.EnemyType.SPIRIT);
         if (level == 2) {
             boss = new Enemy(Constants.SCREEN_WIDTH - 100f, Constants.GROUND_Y, Decisions.EnemyType.TOJI);
         } else if (level == 3) {
@@ -128,12 +144,12 @@ public class LevelManager {
 
     private void spawnYuta(int level) {
         if (level == 2) {
-            this.currentNPC = new NPCYuta(50f, Constants.GROUND_Y);
+            this.currentNPC = new NPCYuta(250f, Constants.GROUND_Y);
         }
     }
 
     private void spawnYuji() {
-        this.currentNPC = new NPCYuji(400, Constants.GROUND_Y);
+        this.currentNPC = new NPCYuji(900, 470);
     }
 
     private void spawnLifeItems(int count) {
@@ -142,21 +158,6 @@ public class LevelManager {
         for (int i = 0; i < c; i++) {
             lifeItems.add(new Item(xPos[i], Constants.GROUND_Y + 30, Item.ItemType.LIFE, 30f));
         }
-    }
-
-
-    public boolean isOnPlatform(Rectangle entityBounds, com.badlogic.gdx.math.Vector2 velocity) {
-        for (Rectangle p : platforms) {
-            if (entityBounds.overlaps(p) && velocity.y <= 0) return true;
-        }
-        return false;
-    }
-
-    public float getPlatformTopY(Rectangle entityBounds, com.badlogic.gdx.math.Vector2 velocity) {
-        for (Rectangle p : platforms) {
-            if (entityBounds.overlaps(p) && velocity.y <= 0) return p.y + p.height;
-        }
-        return Constants.GROUND_Y;
     }
 
     public boolean isLevelComplete() {
@@ -168,8 +169,5 @@ public class LevelManager {
     }
 
     public boolean isFinalBossLevel() { return currentLevel == 3; }
-
-
-
 
 }

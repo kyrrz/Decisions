@@ -9,6 +9,7 @@ import com.svalero.decisions.domain.Item;
 import com.svalero.decisions.domain.NPCGeto;
 import com.svalero.decisions.domain.Player;
 import com.svalero.decisions.domain.Player.PlayerProjectile;
+import com.svalero.decisions.screen.GameScreen;
 import com.svalero.decisions.util.Constants;
 
 import com.svalero.decisions.util.Decisions.GameState;
@@ -33,10 +34,6 @@ public class LogicManager {
     }
 
     public GameState update(float delta, Player player, LevelManager levelMgr) {
-        if (Gdx.input.isKeyJustPressed(Input.Keys.R)){
-            restartGame(player, levelMgr);
-            return GameState.PLAYING;
-        };
         if (!player.isAlive() && player.getLives() <= 0) return GameState.GAME_OVER;
         List<Enemy> enemies   = levelMgr.getEnemies();
         Enemy       boss      = levelMgr.getBoss();
@@ -73,24 +70,10 @@ public class LogicManager {
         return GameState.PLAYING;
     }
 
-    private void restartGame(Player player, LevelManager levelMgr) {
 
-        player.setLives(Constants.PLAYER_MAX_LIVES);
-        player.setHp(Constants.PLAYER_MAX_HP);
-        player.setCursedEnergy(0);
-        player.setAlive(true);
-        player.getPosition().set(10,10);
-        player.getVelocity().set(0,0);
-
-        levelMgr.loadLevel(0);
-        levelMgr.setCurrentLevel(0);
-
-
-
-        System.out.println("Partida Reiniciada");
-    }
 
     public void checkCollisions(Player player, LevelManager levelMgr) {
+        float dmgMul = ConfigurationManager.getInstance().getEnemyDamageMultiplier();
         List<Enemy> enemies = levelMgr.getEnemies();
         Enemy boss = levelMgr.getBoss();
 
@@ -100,11 +83,12 @@ public class LogicManager {
         for (Enemy e : allEnemies) {
             if (!e.isAlive()) continue;
 
+
             boolean hitByBody = e.getBounds().overlaps(player.getBounds());
-            boolean hitBySkill = (e.getSlashHitbox().width > 0 && e.getSlashHitbox().overlaps(player.getBounds()));
+            boolean hitBySkill = (e.getSlashHitbox().width > 0 && e.getState() == EnemyState.SLASH_ACTIVE && e.getSlashHitbox().overlaps(player.getBounds()));
 
             if (hitByBody || hitBySkill) {
-                e.attack(player);
+                e.attack(player, dmgMul);
             }
         }
 
@@ -112,7 +96,6 @@ public class LogicManager {
         for (Enemy e : allEnemies) resolvePlatformCollision(e, levelMgr.getPlatforms());
 
         handlePlayerProjectiles(player, enemies, boss);
-        handleEnemyProjectiles(player, enemies, boss);
         collectDroppedOrbs(player, enemies);
         collectLifeItems(player, levelMgr.getLifeItems());
     }
@@ -120,7 +103,9 @@ public class LogicManager {
         Rectangle eb = entity.getBounds();
         boolean foundGround = false;
         float footLevel = entity.getPosition().y;
-
+        if (entity instanceof Player && ((Player) entity).isDropping()) {
+            return;
+        }
         for (Rectangle p : platforms) {
             boolean insideHorizontal = eb.x + eb.width > p.x && eb.x < p.x + p.width;
             if (entity.getVelocity().y <= 0) {
@@ -172,20 +157,6 @@ public class LogicManager {
         }
     }
 
-    private void handleEnemyProjectiles(Player player, List<Enemy> enemies, Enemy boss) {
-        float dmgMul = ConfigurationManager.getInstance().getEnemyDamageMultiplier();
-
-        List<Enemy> all = new ArrayList<>(enemies);
-        if (boss != null) all.add(boss);
-
-        for (Enemy e : all) {
-            if (!e.isAlive()) continue;
-
-            if (e.getBounds().overlaps(player.getBounds())) {
-                player.takeDamage(5f * dmgMul * 0.016f);
-            }
-        }
-    }
 
     private void collectDroppedOrbs(Player player, List<Enemy> enemies) {
         for (Enemy e : enemies) {

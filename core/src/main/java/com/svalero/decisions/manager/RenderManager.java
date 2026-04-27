@@ -55,16 +55,7 @@ public class RenderManager {
         shape.begin(ShapeType.Filled);
         renderPlatforms(levelMgr.getPlatforms());
         renderGround(levelMgr.getCurrentLevel());
-        for (Rectangle r : levelMgr.getDecorations()) {
-            if (levelMgr.getCurrentLevel() <= 1) {
-                shape.setColor(0.6f, 0.2f, 0.1f, 0.5f);
-            } else if (levelMgr.getCurrentLevel() == 2) {
-                shape.setColor(0.25f, 0.21f, 0.03f, 0.9f);
-            } else {
-                shape.setColor(0.05f, 0.01f, 0.03f, 0.6f);
-            }
-            shape.rect(r.x, r.y, r.width, r.height);
-        }
+        renderDecorations(levelMgr);
         shape.end();
 
 
@@ -99,6 +90,28 @@ public class RenderManager {
         if (state == GameState.GAME_OVER) renderOverlay("GAME OVER", Color.RED);
         if (state == GameState.VICTORY) renderOverlay("VICTORY!", new Color(0.7f, 0f, 1f, 1f));
         if (state == GameState.DOMAIN_EXPANSION) renderDomainText(stateTimer);
+        if (state == GameState.PAUSED) renderPauseOverlay(player);
+
+    }
+
+    private void renderDecorations(LevelManager levelMgr) {
+
+        for (Rectangle r : levelMgr.getDecorations()) {
+            if (levelMgr.getCurrentLevel() <= 1) {
+                shape.setColor(0.6f, 0.2f, 0.1f, 0.5f);
+            } else if (levelMgr.getCurrentLevel() == 2) {
+                shape.setColor(0.25f, 0.21f, 0.03f, 0.9f);
+            }  else if (levelMgr.getCurrentLevel() == 4) {
+                if (r.width == 10) {
+                    shape.setColor(Color.GRAY);
+                } else {
+                    shape.setColor(0.05f, 0.01f, 0.03f, 0.6f);
+                }
+            } else {
+                shape.setColor(0.05f, 0.01f, 0.03f, 0.6f);
+            }
+            shape.rect(r.x, r.y, r.width, r.height);
+        }
     }
 
     private void renderHUD(Player player, LevelManager levelMgr, GameState state,  float stateTimer, boolean inTransition, float transitionTime) {
@@ -157,7 +170,7 @@ public class RenderManager {
 
         rm.getUiFont().draw(batch, "HP", pad, Constants.SCREEN_HEIGHT - 25f);
         rm.getUiFont().draw(batch, "CE " + (int)player.getCursedEnergy(), pad, Constants.SCREEN_HEIGHT - barH - 40f);
-        rm.getUiFont().draw(batch, "Lives: " + player.getLives(), Constants.SCREEN_WIDTH - 110f, Constants.SCREEN_HEIGHT - 2f);
+        rm.getUiFont().draw(batch, "Lives: " + player.getLives(), Constants.SCREEN_WIDTH - 110f, Constants.SCREEN_HEIGHT - 20f);
 
         if (player.isDomainReady()) rm.getTitleFont().draw(batch, "[Z] DOMAIN!", pad, ceY - 10f);
 
@@ -183,8 +196,56 @@ public class RenderManager {
             rm.getTitleFont().setColor(Color.WHITE);
         }
         renderTimer(batch);
+
         batch.end();
     }
+
+    private void renderPauseOverlay(Player player)  {
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        shape.begin(ShapeType.Filled);
+        shape.setColor(0, 0, 0, 0.75f);
+        shape.rect(0, 0, Constants.SCREEN_WIDTH, Constants.SCREEN_HEIGHT);
+
+
+        float menuW = 500f;
+        float menuH = 400f;
+        float menuX = (Constants.SCREEN_WIDTH - menuW) / 2f;
+        float menuY = (Constants.SCREEN_HEIGHT - menuH) / 2f;
+
+        shape.setColor(0.1f, 0.1f, 0.2f, 0.9f); // Azul muy oscuro
+        shape.rect(menuX, menuY, menuW, menuH);
+
+        shape.end();
+        shape.begin(ShapeType.Line);
+        shape.setColor(Color.CYAN);
+        shape.rect(menuX, menuY, menuW, menuH);
+        shape.end();
+
+
+        batch.begin();
+        ResourceManager rm = ResourceManager.getInstance();
+        float vol = ConfigurationManager.getInstance().getMasterVolume();
+
+        rm.getTitleFont().setColor(Color.WHITE);
+        rm.getTitleFont().draw(batch, "PAUSA", menuX + 180, menuY + menuH - 40);
+
+        rm.getUiFont().setColor(Color.LIGHT_GRAY);
+        rm.getUiFont().draw(batch, "FLECHAS ARRIBA/ABAJO: VOLUMEN", menuX + 50, menuY + 280);
+
+        // Barra de volumen visual
+        rm.getUiFont().draw(batch, "VOLUMEN: " + (int)(vol * 100) + "%", menuX + 50, menuY + 240);
+
+
+        rm.getUiFont().setColor(Color.WHITE);
+        rm.getUiFont().draw(batch, "[R] REINICIAR NIVEL", menuX + 50, menuY + 180);
+        rm.getUiFont().draw(batch, "[M] VOLVER AL MENÚ", menuX + 50, menuY + 130);
+        rm.getUiFont().draw(batch, "[ESC] CONTINUAR", menuX + 50, menuY + 80);
+        rm.getUiFont().draw(batch, "[Q] SALIR DEL JUEGO", menuX + 50, menuY + 30);
+
+        batch.end();
+    }
+
+
     private void renderTimer(SpriteBatch batch) {
         TimerManager tm = TimerManager.getInstance();
         if (!tm.isRunning() && !tm.isFinished()) return;
@@ -201,7 +262,7 @@ public class RenderManager {
             ResourceManager.getInstance().getUiFont().setColor(Color.GOLD);
         }
 
-        ResourceManager.getInstance().getUiFont().draw(batch, "Time: " + timeStr, textX, textY);
+        ResourceManager.getInstance().getUiFont().draw(batch, "Time: " + timeStr, Constants.SCREEN_WIDTH - 150f, Constants.SCREEN_HEIGHT - 40f);
         ResourceManager.getInstance().getUiFont().setColor(Color.WHITE);
     }
     private void renderAbilitiesUI(Player player) {
@@ -272,14 +333,30 @@ public class RenderManager {
         for (Rectangle p : platforms) shape.rect(p.x, p.y, p.width, p.height);
     }
     private void renderGround(int level) {
+        Color colorArriba;
+        Color colorAbajo;
+
         switch(level) {
-            case 0, 1: shape.setColor(new Color(0.05f, 0.85f, 0.05f, 1f));break;
-            case 2: shape.setColor(new Color(0.15f, 0.10f, 0.01f, 1f));break;
-            case 3: shape.setColor(new Color(0.2f, 0.002f, 0.03f, 1f));break;
-            case 4: shape.setColor(new Color(0.08f, 0.07f, 0.07f, 1f));break;
+            case 0, 1:
+                colorArriba = new Color(0.02f, 0.4f, 0.02f, 1f); // Verde Oscuro
+                colorAbajo = new Color(0.2f, 0.9f, 0.2f, 1f);   // Verde Claro
+                break;
+            case 2:
+                colorArriba = new Color(0.2f, 0.15f, 0.05f, 1f);
+                colorAbajo = new Color(0.5f, 0.4f, 0.2f, 1f);
+                break;
+            case 3:
+                colorArriba = new Color(0.1f, 0.01f, 0.02f, 1f);
+                colorAbajo = new Color(0.3f, 0.05f, 0.1f, 1f);
+                break;
+            default:
+                colorArriba = Color.DARK_GRAY;
+                colorAbajo = Color.GRAY;
+                break;
         }
 
-        shape.rect(0, 0, Constants.SCREEN_WIDTH, Constants.GROUND_Y);
+        shape.rect(0, 0, Constants.SCREEN_WIDTH, Constants.GROUND_Y,
+            colorAbajo, colorAbajo, colorArriba, colorArriba);
     }
     private void renderEnemyBars(LevelManager levelMgr) {
         shape.begin(ShapeType.Filled);
