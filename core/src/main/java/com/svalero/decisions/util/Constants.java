@@ -15,7 +15,7 @@ public class Constants {
     public static final float PLAYER_JUMP      = 520f;
     public static final int   PLAYER_MAX_LIVES = 3;
     public static final float PLAYER_MAX_HP    = 100f;
-    public static final float PLAYER_WIDTH     = 90f;
+    public static final float PLAYER_WIDTH     = 40f;
     public static final float PLAYER_HEIGHT    = 100f;
 
     public static final float CE_NEEDED_FOR_DOMAIN = 100f;

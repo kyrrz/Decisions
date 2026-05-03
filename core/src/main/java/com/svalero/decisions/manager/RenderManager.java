@@ -168,15 +168,15 @@ public class RenderManager {
         batch.end();
         batch.begin();
 
-        rm.getUiFont().draw(batch, "HP", pad, Constants.SCREEN_HEIGHT - 25f);
-        rm.getUiFont().draw(batch, "CE " + (int)player.getCursedEnergy(), pad, Constants.SCREEN_HEIGHT - barH - 40f);
-        rm.getUiFont().draw(batch, "Lives: " + player.getLives(), Constants.SCREEN_WIDTH - 110f, Constants.SCREEN_HEIGHT - 20f);
+        rm.getUiFont().draw(batch, "Vida", pad, Constants.SCREEN_HEIGHT - 25f);
+        rm.getUiFont().draw(batch, "EM " + (int)player.getCursedEnergy(), pad, Constants.SCREEN_HEIGHT - barH - 40f);
+        rm.getUiFont().draw(batch, "Vidas: " + player.getLives(), Constants.SCREEN_WIDTH - 110f, Constants.SCREEN_HEIGHT - 20f);
 
-        if (player.isDomainReady()) rm.getTitleFont().draw(batch, "[Z] DOMAIN!", pad, ceY - 10f);
+        if (player.isDomainReady()) rm.getTitleFont().draw(batch, "[Z] DOMINIO!", pad, ceY - 30f);
 
         if (player.getCeMultiplier() > 1.0f) {
             rm.getUiFont().setColor(Color.CYAN);
-            rm.getUiFont().draw(batch, "BUFF: x1.5 CE", pad, ceY - 15);
+            rm.getUiFont().draw(batch, "BUFF: x1.5 CE", pad, ceY - 10);
             rm.getUiFont().setColor(Color.WHITE);
         }
 
@@ -262,7 +262,7 @@ public class RenderManager {
             ResourceManager.getInstance().getUiFont().setColor(Color.GOLD);
         }
 
-        ResourceManager.getInstance().getUiFont().draw(batch, "Time: " + timeStr, Constants.SCREEN_WIDTH - 150f, Constants.SCREEN_HEIGHT - 40f);
+        ResourceManager.getInstance().getUiFont().draw(batch, "Tiempo: " + timeStr, Constants.SCREEN_WIDTH - 160f, Constants.SCREEN_HEIGHT - 40f);
         ResourceManager.getInstance().getUiFont().setColor(Color.WHITE);
     }
     private void renderAbilitiesUI(Player player) {

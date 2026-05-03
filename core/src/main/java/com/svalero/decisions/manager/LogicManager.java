@@ -1,21 +1,17 @@
 package com.svalero.decisions.manager;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.math.Rectangle;
 import com.svalero.decisions.domain.Enemy;
 
 import com.svalero.decisions.domain.Item;
-import com.svalero.decisions.domain.NPCGeto;
+
 import com.svalero.decisions.domain.Player;
 import com.svalero.decisions.domain.Player.PlayerProjectile;
-import com.svalero.decisions.screen.GameScreen;
-import com.svalero.decisions.util.Constants;
 
 import com.svalero.decisions.util.Decisions.GameState;
 import com.svalero.decisions.util.Decisions.AttackType;
 import com.svalero.decisions.util.Decisions.EnemyState;
-import com.svalero.decisions.util.Decisions.EnemyType;
+
 
 import lombok.Data;
 
@@ -125,7 +121,6 @@ public class LogicManager {
             entity.setOnGround(false);
         }
     }
-
     private void handlePlayerProjectiles(Player player, List<Enemy> enemies, Enemy boss) {
         List<Enemy> all = new ArrayList<>(enemies);
         if (boss != null) all.add(boss);
@@ -137,26 +132,29 @@ public class LogicManager {
                 if (!e.isAlive()) continue;
 
                 if (p.bounds.overlaps(e.getBounds())) {
-                    e.takeDamage(p.damage);
+
+                    float baseDamage = player.isDomainActive() ? p.damage * 2 : p.damage;
 
                     if (p.type == AttackType.RED) {
-                        e.takeDamage(p.damage);
+                        e.takeDamage(baseDamage);
                         float dir = (p.vel.x > 0) ? 1 : -1;
                         e.applyKnockback(dir * 800f, 300f);
                         p.active = false;
                     }
                     else if (p.type == AttackType.BLUE) {
+                        e.takeDamage(baseDamage);
                         p.active = false;
                     }
                     else if (p.type == AttackType.PURPLE) {
-                        float finalDamage = player.isDomainActive() ? p.damage * 2 : p.damage;
-                        e.takeDamage(finalDamage  * 60);
+                        if (!p.hitTargets.contains(e)) {
+                            e.takeDamage(baseDamage * 5);
+                            p.hitTargets.add(e);
+                        }
                     }
                 }
             }
         }
     }
-
 
     private void collectDroppedOrbs(Player player, List<Enemy> enemies) {
         for (Enemy e : enemies) {

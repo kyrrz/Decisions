@@ -56,21 +56,21 @@ public class MainMenuScreen implements Screen {
 
         rm.getUiFont().setColor(Color.LIGHT_GRAY);
         rm.getUiFont().draw(batch,
-            "CONTROLS:", 80f, 280f);
+            "CONTROLES:", 80f, 280f);
         rm.getSmallFont().draw(batch,
-            "Arrow / WASD  Move & Jump\n" +
-                "Z             Red (Divergent Fist)\n" +
-                "X             Blue (Attraction)\n" +
-                "C             Purple (Hollow Purple)\n" +
-                "E             Domain Expansion (100 CE)\n\n" +
-                "Collect cursed energy orbs from fallen enemies.\n" +
-                "Heal with life items scattered in the level.\n" +
-                "Defeat Sukuna with Domain Expansion on level 3!",
+            "Flechas / WASD  Mover & Saltar\n" +
+                "Q            Red (Puño divergente)\n" +
+                "E             Blue (Atracción)\n" +
+                "X             Purple (Morado Vacío)\n" +
+                "Z             Expansión de dominio (100 EM)\n\n" +
+                "Recoge energia maltida derrotando enemigos.\n" +
+                "Curate con las bolas de vida que hay en el nivel.\n" +
+                "Vence a Sukuna y Toji par poder salvar a Yuji!",
             80f, 255f);
 
         float alpha = 0.5f + 0.5f * (float) Math.sin(timer * 3f);
         rm.getUiFont().setColor(new Color(1f, 1f, 0.2f, alpha));
-        rm.getUiFont().draw(batch, "PRESS ENTER TO START",
+        rm.getUiFont().draw(batch, "PULSA ENTER PARA EMPEZAR",
             Constants.SCREEN_WIDTH / 2f - 120f, Constants.SCREEN_HEIGHT / 2f);
         rm.getSmallFont().draw(batch, "PULSA [ O ] PARA OPCIONES", Constants.SCREEN_WIDTH / 2f - 80f, 180f);
         rm.getSmallFont().draw(batch, "PULSA [ L ] PARA VER LAS LEADERBOARDS", Constants.SCREEN_WIDTH / 2f - 130f, 210f);

@@ -286,7 +286,7 @@ public class Enemy extends Character {
             case SUKUNA:
                 switch (state) {
                     case SLASH_WINDUP:
-                    case SLASH_ACTIVE:  return "sukuna_slash";
+                    case SLASH_ACTIVE:  return "sukuna_attack";
                     case CHASE:         return "sukuna_walk";
                     case PATROL:        return "sukuna_walk";
                     default:            return "sukuna_idle";

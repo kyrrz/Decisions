@@ -149,7 +149,7 @@ public class LevelManager {
     }
 
     private void spawnYuji() {
-        this.currentNPC = new NPCYuji(900, 470);
+        this.currentNPC = new NPCYuji(700, 470);
     }
 
     private void spawnLifeItems(int count) {
