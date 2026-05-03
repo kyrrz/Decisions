@@ -8,7 +8,7 @@ import com.svalero.decisions.util.Constants;
 public class NPCYuta extends NPC {
     public NPCYuta(float x, float y) {
         super(x, y, Constants.YUTA_WIDTH, Constants.YUTA_HEIGHT);
-        this.dialogue = "Te prestare mi energia. ¡CE x1.5 activado!";
+        this.dialogue = "Te prestare mi energia. ¡EM x1.5 activado!";
     }
 
     @Override

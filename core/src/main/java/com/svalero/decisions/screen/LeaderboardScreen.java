@@ -41,7 +41,10 @@ public class LeaderboardScreen extends ScreenAdapter {
             shape.circle(Constants.SCREEN_WIDTH / 2f, Constants.SCREEN_HEIGHT / 2f, r);
         }
         shape.end();
-
+        if (Gdx.input.isKeyJustPressed(Input.Keys.R)) {
+            LeaderboardManager.getInstance().clearAll();
+            Gdx.app.log("DEBUG", "Leaderboard reseteada");
+        }
         batch.begin();
         ResourceManager rm = ResourceManager.getInstance();
         rm.getTitleFont().setColor(new Color(0.8f, 0.2f, 1f, 1f));
@@ -77,7 +80,7 @@ public class LeaderboardScreen extends ScreenAdapter {
                 rm.getUiFont().draw(batch, formatTime(entry.time) + "s", 820, startY);
                 startY -= spacing;
             }
-
+        }
         rm.getUiFont().setColor(Color.GRAY);
         rm.getUiFont().draw(batch, "PULSA [ESCAPE] PARA VOLVER", Constants.SCREEN_WIDTH / 2f - 180f, 50);
         batch.end();
@@ -86,7 +89,7 @@ public class LeaderboardScreen extends ScreenAdapter {
            game.setScreen(new MainMenuScreen(game));
         }
     }
-    }
+
     private String formatTime(float seconds) {
         int minutes = (int) (seconds / 60);
         int secs = (int) (seconds % 60);

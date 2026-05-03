@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
@@ -21,6 +22,8 @@ public class ResourceManager implements Disposable {
 
     private final Map<String, Texture>       textures = new HashMap<>();
     private final Map<String, TextureRegion> regions  = new HashMap<>();
+    private TextureAtlas atlas;
+
     private BitmapFont titleFont;
     private BitmapFont uiFont;
     private BitmapFont smallFont;
@@ -53,9 +56,37 @@ public class ResourceManager implements Disposable {
         createFonts();
         createProceduralTextures();
         loadSprites();
-        loadSpriteSheets();
-    }
+//        loadSpriteSheets();
+        atlas = new TextureAtlas(Gdx.files.internal("decisions.atlas"));
+        cleanFullAtlas(atlas);
+        loadAnimationsFromAtlas();
 
+    }
+    @SuppressWarnings("unchecked")
+    private void loadAnimationsFromAtlas() {
+        AnimationManager am = AnimationManager.getInstance();
+
+
+        am.register("gojo_idle",    (Array<TextureRegion>) (Array<? extends TextureRegion>) atlas.findRegions("gojo_idle"),   0.18f);
+        am.register("gojo_walk",   (Array<TextureRegion>) (Array<? extends TextureRegion>)  atlas.findRegions("gojo_walk"),   0.15f);
+        am.register("gojo_jump",    (Array<TextureRegion>) (Array<? extends TextureRegion>) atlas.findRegions("gojo_jump"),   0.2f, Animation.PlayMode.NORMAL);
+        am.register("gojo_blue",    (Array<TextureRegion>) (Array<? extends TextureRegion>) atlas.findRegions("gojo_blue"),   0.15f, Animation.PlayMode.NORMAL);
+        am.register("gojo_red",     (Array<TextureRegion>) (Array<? extends TextureRegion>) atlas.findRegions("gojo_red"),    0.12f, Animation.PlayMode.NORMAL);
+        am.register("gojo_purple",  (Array<TextureRegion>) (Array<? extends TextureRegion>) atlas.findRegions("gojo_purple"), 0.2f, Animation.PlayMode.NORMAL);
+        am.register("gojo_domain",  (Array<TextureRegion>) (Array<? extends TextureRegion>) atlas.findRegions("gojo_domain"), 0.15f, Animation.PlayMode.NORMAL);
+
+        am.register("toji_idle",    (Array<TextureRegion>) (Array<? extends TextureRegion>) atlas.findRegions("toji_idle"),   0.18f);
+        am.register("toji_walk",   (Array<TextureRegion>) (Array<? extends TextureRegion>)  atlas.findRegions("toji_walk"),   0.15f);
+        am.register("toji_attack",   (Array<TextureRegion>) (Array<? extends TextureRegion>)atlas.findRegions("toji_attack"), 0.09f, Animation.PlayMode.NORMAL);
+
+        am.register("sukuna_idle",  (Array<TextureRegion>) (Array<? extends TextureRegion>) atlas.findRegions("sukuna_idle"), 0.23f);
+        am.register("sukuna_walk",  (Array<TextureRegion>) (Array<? extends TextureRegion>) atlas.findRegions("sukuna_walk"), 0.2f);
+        am.register("sukuna_attack", (Array<TextureRegion>) (Array<? extends TextureRegion>) atlas.findRegions("sukuna_attack"), 0.16f, Animation.PlayMode.NORMAL);
+
+        am.register("spirit_idle",  (Array<TextureRegion>) (Array<? extends TextureRegion>) atlas.findRegions("spirit_idle"), 0.16f);
+        am.register("spirit_walk",  (Array<TextureRegion>) (Array<? extends TextureRegion>) atlas.findRegions("spirit_walk"), 0.15f);
+        am.register("spirit_attack", (Array<TextureRegion>) (Array<? extends TextureRegion>) atlas.findRegions("spirit_attack"), 0.16f, Animation.PlayMode.NORMAL);
+    }
     private void loadSprites() {
         loadSprite(SPR_YUTA,             "yuta.png",           48,  82, new Color(0.8f, 1f, 1f, 1f));
         loadSprite(SPR_DOMAIN,           "infinitevoid.jpg",   800, 480, Color.BLACK);
@@ -77,143 +108,196 @@ public class ResourceManager implements Disposable {
         } catch (Exception ignored) {}
     }
 
-    private void loadSpriteSheets() {
-        Texture gojoSheet = loadSheetWithBgRemoval(
-                "gojo_sprites.png",
-                COL_GOJO_BG, 20);
-        if (gojoSheet != null) {
-            textures.put("sheet_gojo", gojoSheet);
-            sliceGojoAnimations(gojoSheet);
+//    private void loadSpriteSheets() {
+//        Texture gojoSheet = loadSheetWithBgRemoval(
+//                "gojo_sprites.png",
+//                COL_GOJO_BG, 20);
+//        if (gojoSheet != null) {
+//            textures.put("sheet_gojo", gojoSheet);
+//            sliceGojoAnimations(gojoSheet);
+//        }
+//
+//        Texture tojiSheet = loadSheetWithBgRemoval(
+//                "toji_sprites.png",
+//                COL_TOJI_BG, 20);
+//        if (tojiSheet != null) {
+//            textures.put("sheet_toji", tojiSheet);
+//            sliceTojiAnimations(tojiSheet);
+//        }
+//
+//        Texture sukunaSheet = loadSheetWithBgRemoval(
+//                "sukuna_sprites.png",
+//                COL_SUKUNA_BG, 15);
+//        if (sukunaSheet != null) {
+//            textures.put("sheet_sukuna", sukunaSheet);
+//            sliceSukunaAnimations(sukunaSheet);
+//        }
+//
+//        Texture spiritSheet = loadSheetWithBgRemoval("spirits_sprites_2.png", 0xBCC8C2, 20);
+//        if (spiritSheet != null) {
+//            textures.put("sheet_spirit", spiritSheet);
+//            sliceSpiritAnimations(spiritSheet);
+//        }
+//    }
+
+    private void cleanFullAtlas(TextureAtlas atlas) {
+        int[] bgColors = {
+            0x009900FF, // Sukuna
+            0x1C3C7CFF, // Toji
+            0xBAC9C2FF, // Spirits
+            0x494B74FF  // Gojo
+        };
+        int tolerance = 12;
+
+        Texture atlasTexture = atlas.getTextures().first();
+        if (!atlasTexture.getTextureData().isPrepared()) {
+            atlasTexture.getTextureData().prepare();
         }
 
-        Texture tojiSheet = loadSheetWithBgRemoval(
-                "toji_sprites.png",
-                COL_TOJI_BG, 20);
-        if (tojiSheet != null) {
-            textures.put("sheet_toji", tojiSheet);
-            sliceTojiAnimations(tojiSheet);
-        }
+        Pixmap src = atlasTexture.getTextureData().consumePixmap();
+        Pixmap dst = new Pixmap(src.getWidth(), src.getHeight(), Pixmap.Format.RGBA8888);
 
-        Texture sukunaSheet = loadSheetWithBgRemoval(
-                "sukuna_sprites.png",
-                COL_SUKUNA_BG, 15);
-        if (sukunaSheet != null) {
-            textures.put("sheet_sukuna", sukunaSheet);
-            sliceSukunaAnimations(sukunaSheet);
-        }
+        for (int y = 0; y < src.getHeight(); y++) {
+            for (int x = 0; x < src.getWidth(); x++) {
+                int pixel = src.getPixel(x, y);
+                int r = (pixel >> 24) & 0xFF;
+                int g = (pixel >> 16) & 0xFF;
+                int b = (pixel >>  8) & 0xFF;
 
-        Texture spiritSheet = loadSheetWithBgRemoval("spirits_sprites_2.png", 0xBCC8C2, 20);
-        if (spiritSheet != null) {
-            textures.put("sheet_spirit", spiritSheet);
-            sliceSpiritAnimations(spiritSheet);
-        }
-    }
+                boolean isAnyBg = false;
+                for (int bgColor : bgColors) {
+                    int bgR = (bgColor >> 24) & 0xFF;
+                    int bgG = (bgColor >> 16) & 0xFF;
+                    int bgB = (bgColor >>  8) & 0xFF;
 
-    private Texture loadSheetWithBgRemoval(String path, int bgColor, int tolerance) {
-        try {
-            if (!Gdx.files.internal(path).exists()) return null;
-            Pixmap src = new Pixmap(Gdx.files.internal(path));
-            Pixmap dst = new Pixmap(src.getWidth(), src.getHeight(), Pixmap.Format.RGBA8888);
-
-            int bgR = (bgColor >> 24) & 0xFF;
-            int bgG = (bgColor >> 16) & 0xFF;
-            int bgB = (bgColor >>  8) & 0xFF;
-
-            for (int y = 0; y < src.getHeight(); y++) {
-                for (int x = 0; x < src.getWidth(); x++) {
-                    int pixel = src.getPixel(x, y);
-                    int r = (pixel >> 24) & 0xFF;
-                    int g = (pixel >> 16) & 0xFF;
-                    int b = (pixel >>  8) & 0xFF;
-
-                    boolean isBg = Math.abs(r - bgR) <= tolerance
-                            && Math.abs(g - bgG) <= tolerance
-                            && Math.abs(b - bgB) <= tolerance;
-
-                    dst.drawPixel(x, y, isBg ? 0x00000000 : pixel);
+                    if (Math.abs(r - bgR) <= tolerance &&
+                        Math.abs(g - bgG) <= tolerance &&
+                        Math.abs(b - bgB) <= tolerance) {
+                        isAnyBg = true;
+                        break;
+                    }
                 }
-            }
 
-            Texture tex = new Texture(dst);
-            tex.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-            src.dispose();
-            dst.dispose();
-            return tex;
-
-        } catch (Exception e) {
-            Gdx.app.error("ResourceManager", "Error loading sheet: " + path, e);
-            return null;
-        }
-    }
-
-    //ESTA PARTE CASI ME MUERO YENDO NUMERO A NUMERO CCAMBIANDO
-    private void sliceGojoAnimations(Texture sheet) {
-
-        int w = 30; int h = 67;
-        int sX = 0;
-        int sY = 15;
-        int gX = 2;
-        int gY = 22;
-        AnimationManager am = AnimationManager.getInstance();
-
-        am.register("gojo_idle", extractRow(sheet, 0, 0, 3, 27, h, sX, sY, -2, gY), 0.18f);
-        am.register("gojo_walk",   extractRow(sheet, 1, 0, 6, w, h, sX,sY , 2 , gY), 0.2f);
-        am.register("gojo_jump",   extractRow(sheet, 3, 0, 5, w, h, sX,sY , 6 , gY), 0.2f, Animation.PlayMode.NORMAL);
-        am.register("gojo_blue", extractRow(sheet, 5, 0, 3, 45, h, -2, sY, 0, 26), 0.15f, Animation.PlayMode.NORMAL);
-        am.register("gojo_red",    extractRow(sheet, 6, 0, 4, w, h, 10,sY , 10 , 27), 0.12f, Animation.PlayMode.NORMAL);
-        am.register("gojo_purple", extractRow(sheet, 7, 5, 5, 48, h, 22,sY ,  -3, 28), 0.2f, Animation.PlayMode.NORMAL);
-        am.register("gojo_domain", extractRow(sheet, 8, 8, 7, w, h, -5,18 , 3 , 28), 0.15f, Animation.PlayMode.NORMAL);
-    }
-
-    private void sliceTojiAnimations(Texture sheet) {
-        int w = 50; int h = 77;    int sX = 40;
-        int sY = 8;
-        int gX = 2;
-        int gY = 29;
-        AnimationManager am = AnimationManager.getInstance();
-
-        am.register("toji_idle",     extractRow(sheet, 2, 1, 6, w, h, 25,14 , 4 , gY), 0.18f);
-        am.register("toji_walk",     extractRow(sheet, 3, 1, 7, w, h, 20,sY , 5 , gY), 0.15f);
-        am.register("toji_attack",   extractRow(sheet, 7, 0, 7, 75, h, -30, 14 , 2, 25), 0.09f ,Animation.PlayMode.NORMAL);
-    }
-
-    private void sliceSukunaAnimations(Texture sheet) {
-
-        int w = 75; int h = 100;    int sX = 5;
-        int sY = 22;
-        int gX = 2;
-        int gY = 10;
-        AnimationManager am = AnimationManager.getInstance();
-
-        am.register("sukuna_idle",   extractRow(sheet, 0, 1, 6, 55, h, -29,sY , 1 , gY), 0.23f);
-        am.register("sukuna_walk",   extractRow(sheet, 1, 1, 7, 45, h, -8,sY , 2 , gY), 0.2f);
-        am.register("sukuna_slash",  extractRow(sheet, 5, 4, 6, w, h,14,sY, -3 , 13), 0.16f, Animation.PlayMode.NORMAL);
-    }
-
-    private void sliceSpiritAnimations(Texture sheet) {
-        AnimationManager am = AnimationManager.getInstance();
-
-        int w = 60; int h = 80;    int sX = 5;
-        int sY = 22;
-        int gX = 0;
-        int gY = -11;
-        am.register("spirit_idle", extractRow(sheet, 1, 0, 4, w, h, 40, sY, gX, -30), 0.16f);
-        am.register("spirit_walk", extractRow(sheet, 2, 0, 6, w, h, 25, sY, 3, gY), 0.15f);
-        am.register("spirit_attack", extractRow(sheet, 3, 0, 7, 75, h, -55, 0, -5, 2), 0.16f, Animation.PlayMode.NORMAL);
-    }
-    private Array<TextureRegion> extractRow(Texture sheet, int row, int startCol, int count,
-                                            int fw, int fh, int startX, int startY, int gapX, int gapY) {
-        Array<TextureRegion> frames = new Array<>();
-        for (int i = 0; i < count; i++) {
-            int x = startX + (startCol + i) * (fw + gapX);
-            int y = startY + row * (fh + gapY);
-
-            if (x + fw <= sheet.getWidth() && y + fh <= sheet.getHeight()) {
-                frames.add(new TextureRegion(sheet, x, y, fw, fh));
+                dst.drawPixel(x, y, isAnyBg ? 0x00000000 : pixel);
             }
         }
-        return frames;
+
+        Texture cleanTexture = new Texture(dst);
+        cleanTexture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+
+        for (TextureAtlas.AtlasRegion region : atlas.getRegions()) {
+            region.setTexture(cleanTexture);
+        }
+
+        src.dispose();
+        dst.dispose();
     }
+
+//    private Texture loadSheetWithBgRemoval(String path, int bgColor, int tolerance) {
+//        try {
+//            if (!Gdx.files.internal(path).exists()) return null;
+//            Pixmap src = new Pixmap(Gdx.files.internal(path));
+//            Pixmap dst = new Pixmap(src.getWidth(), src.getHeight(), Pixmap.Format.RGBA8888);
+//
+//            int bgR = (bgColor >> 24) & 0xFF;
+//            int bgG = (bgColor >> 16) & 0xFF;
+//            int bgB = (bgColor >>  8) & 0xFF;
+//
+//            for (int y = 0; y < src.getHeight(); y++) {
+//                for (int x = 0; x < src.getWidth(); x++) {
+//                    int pixel = src.getPixel(x, y);
+//                    int r = (pixel >> 24) & 0xFF;
+//                    int g = (pixel >> 16) & 0xFF;
+//                    int b = (pixel >>  8) & 0xFF;
+//
+//                    boolean isBg = Math.abs(r - bgR) <= tolerance
+//                            && Math.abs(g - bgG) <= tolerance
+//                            && Math.abs(b - bgB) <= tolerance;
+//
+//                    dst.drawPixel(x, y, isBg ? 0x00000000 : pixel);
+//                }
+//            }
+//
+//            Texture tex = new Texture(dst);
+//            tex.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+//            src.dispose();
+//            dst.dispose();
+//            return tex;
+//
+//        } catch (Exception e) {
+//            Gdx.app.error("ResourceManager", "Error loading sheet: " + path, e);
+//            return null;
+//        }
+//    }
+//
+//    //ESTA PARTE CASI ME MUERO YENDO NUMERO A NUMERO CCAMBIANDO
+//    private void sliceGojoAnimations(Texture sheet) {
+//
+//        int w = 30; int h = 67;
+//        int sX = 0;
+//        int sY = 15;
+//        int gX = 2;
+//        int gY = 22;
+//        AnimationManager am = AnimationManager.getInstance();
+//
+//        am.register("gojo_idle", extractRow(sheet, 0, 0, 3, 27, h, sX, sY, -2, gY), 0.18f);
+//        am.register("gojo_walk",   extractRow(sheet, 1, 0, 6, w, h, sX,sY , 2 , gY), 0.2f);
+//        am.register("gojo_jump",   extractRow(sheet, 3, 0, 5, w, h, sX,sY , 6 , gY), 0.2f, Animation.PlayMode.NORMAL);
+//        am.register("gojo_blue", extractRow(sheet, 5, 0, 3, 45, h, -2, sY, 0, 26), 0.15f, Animation.PlayMode.NORMAL);
+//        am.register("gojo_red",    extractRow(sheet, 6, 0, 4, w, h, 10,sY , 10 , 27), 0.12f, Animation.PlayMode.NORMAL);
+//        am.register("gojo_purple", extractRow(sheet, 7, 5, 5, 48, h, 22,sY ,  -3, 28), 0.2f, Animation.PlayMode.NORMAL);
+//        am.register("gojo_domain", extractRow(sheet, 8, 8, 7, w, h, -5,18 , 3 , 28), 0.15f, Animation.PlayMode.NORMAL);
+//    }
+//
+//    private void sliceTojiAnimations(Texture sheet) {
+//        int w = 50; int h = 77;    int sX = 40;
+//        int sY = 8;
+//        int gX = 2;
+//        int gY = 29;
+//        AnimationManager am = AnimationManager.getInstance();
+//
+//        am.register("toji_idle",     extractRow(sheet, 2, 1, 6, w, h, 25,14 , 4 , gY), 0.18f);
+//        am.register("toji_walk",     extractRow(sheet, 3, 1, 7, w, h, 20,sY , 5 , gY), 0.15f);
+//        am.register("toji_attack",   extractRow(sheet, 7, 0, 7, 75, h, -30, 14 , 2, 25), 0.09f ,Animation.PlayMode.NORMAL);
+//    }
+//
+//    private void sliceSukunaAnimations(Texture sheet) {
+//
+//        int w = 75; int h = 100;    int sX = 5;
+//        int sY = 22;
+//        int gX = 2;
+//        int gY = 10;
+//        AnimationManager am = AnimationManager.getInstance();
+//
+//        am.register("sukuna_idle",   extractRow(sheet, 0, 1, 6, 55, h, -29,sY , 1 , gY), 0.23f);
+//        am.register("sukuna_walk",   extractRow(sheet, 1, 1, 7, 45, h, -8,sY , 2 , gY), 0.2f);
+//        am.register("sukuna_slash",  extractRow(sheet, 5, 4, 6, w, h,14,sY, -3 , 13), 0.16f, Animation.PlayMode.NORMAL);
+//    }
+//
+//    private void sliceSpiritAnimations(Texture sheet) {
+//        AnimationManager am = AnimationManager.getInstance();
+//
+//        int w = 60; int h = 80;    int sX = 5;
+//        int sY = 22;
+//        int gX = 0;
+//        int gY = -11;
+//        am.register("spirit_idle", extractRow(sheet, 1, 0, 4, w, h, 40, sY, gX, -30), 0.16f);
+//        am.register("spirit_walk", extractRow(sheet, 2, 0, 6, w, h, 25, sY, 3, gY), 0.15f);
+//        am.register("spirit_attack", extractRow(sheet, 3, 0, 7, 75, h, -55, 0, -5, 2), 0.16f, Animation.PlayMode.NORMAL);
+//    }
+//    private Array<TextureRegion> extractRow(Texture sheet, int row, int startCol, int count,
+//                                            int fw, int fh, int startX, int startY, int gapX, int gapY) {
+//        Array<TextureRegion> frames = new Array<>();
+//        for (int i = 0; i < count; i++) {
+//            int x = startX + (startCol + i) * (fw + gapX);
+//            int y = startY + row * (fh + gapY);
+//
+//            if (x + fw <= sheet.getWidth() && y + fh <= sheet.getHeight()) {
+//                frames.add(new TextureRegion(sheet, x, y, fw, fh));
+//            }
+//        }
+//        return frames;
+//    }
 
     private void createProceduralTextures() {
         textures.put("pixel_white", createSolidTexture(1,   1,   Color.WHITE));

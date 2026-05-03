@@ -53,7 +53,7 @@ public class Player extends Character {
         public float     damage;
         public AttackType type;
         public float      radius;
-
+        public List<Character> hitTargets = new ArrayList<>();
 
         public PlayerProjectile(float x, float y, float dirX, AttackType type) {
             this.type   = type;
@@ -64,13 +64,14 @@ public class Player extends Character {
             this.pos    = new com.badlogic.gdx.math.Vector2(x, y);
             this.vel    = new com.badlogic.gdx.math.Vector2(dirX * speed, 0f);
             this.bounds = new com.badlogic.gdx.math.Rectangle(x - radius, y - radius, radius * 2, radius * 2);
+
         }
 
         private static float damageFor(AttackType t) {
             switch (t) { case RED: return Constants.RED_DAMAGE; case BLUE: return Constants.BLUE_DAMAGE; default: return Constants.PURPLE_DAMAGE; }
         }
         private static float radiusFor(AttackType t) {
-            switch (t) { case RED: return 10f; case BLUE: return 12f; default: return 33f; }
+            switch (t) { case RED: return 10f; case BLUE: return 12f; default: return 50f; }
         }
 
         public void update(float delta) {
